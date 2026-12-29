@@ -1,0 +1,19 @@
+{{- /* Site-level head extensions (overrides Lucidark's empty extend_head.html without modifying the theme):
+       1. AI Agent & feed discovery links (<link rel="describedby"> for llms.txt, JSON Feed 1.1, and RSS on single pages).
+       2. Umami cookieless analytics on production builds. */ -}}
+{{- if ne .Kind "404" }}
+    <link rel="describedby" type="text/markdown" href="{{ "llms.txt" | absURL }}" title="{{ .Site.Title }} — LLMs.txt">
+    {{- $jsonFeed := .OutputFormats.Get "JSONFeed" -}}
+    {{- if not $jsonFeed }}{{ $jsonFeed = .Site.Home.OutputFormats.Get "JSONFeed" }}{{ end -}}
+    {{- with $jsonFeed }}
+    <link rel="alternate" type="application/feed+json" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
+    {{- end }}
+    {{- if .IsPage }}
+        {{- with .Site.Home.OutputFormats.Get "RSS" }}
+    <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Site.Title }}">
+        {{- end }}
+    {{- end }}
+{{- end }}
+{{- if hugo.IsProduction }}
+    <!-- <script defer src="https://cloud.umami.is/script.js" data-website-id="3780fa42-1ef5-4f1d-a795-d42a6122f9f1"></script> -->
+{{- end }}

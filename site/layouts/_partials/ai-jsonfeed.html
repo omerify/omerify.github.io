@@ -1,0 +1,125 @@
+{{- /* Renders a JSON Feed 1.1 document for home, section, or term pages. */ -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+  {{- $pages = where .Site.RegularPages "Type" "in" $mainSections -}}
+{{- else -}}
+  {{- $pages = .RegularPages -}}
+{{- end -}}
+{{- $pages = where $pages "Params.noindex" "ne" true -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 -}}
+  {{- $pages = first $limit $pages -}}
+{{- end -}}
+
+{{- $feedURL := "" -}}
+{{- with .OutputFormats.Get "JSONFeed" -}}
+  {{- $feedURL = .Permalink -}}
+{{- end -}}
+
+{{- $title := .Site.Title -}}
+{{- if not .IsHome -}}
+  {{- $title = printf "%s | %s" (partial "page-title.html" .) .Site.Title -}}
+{{- end -}}
+
+{{- $desc := .Description | default (site.Params.description | default .Site.Title) | replaceRE `\s+` " " | strings.TrimSpace -}}
+
+{{- $siteAuthorName := "" -}}
+{{- with site.Params.author -}}
+  {{- if reflect.IsMap . }}{{ $siteAuthorName = .name }}{{ else }}{{ $siteAuthorName = . }}{{ end -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- range $pages -}}
+  {{- $pMeta := partial "ai-page-meta.html" . -}}
+  {{- $itemAuthors := slice -}}
+  {{- range .GetTerms "authors" -}}
+    {{- $itemAuthors = $itemAuthors | append (dict "name" .Title "url" .Permalink) -}}
+  {{- end -}}
+  {{- if and (eq (len $itemAuthors) 0) $siteAuthorName -}}
+    {{- $itemAuthors = slice (dict "name" $siteAuthorName) -}}
+  {{- end -}}
+
+  {{- $item := dict
+    "id" .Permalink
+    "url" .Permalink
+    "title" .Title
+    "content_text" (partial "ai-markdown-body.html" .)
+    "language" (.Language.Locale | default .Language.Lang)
+  -}}
+  {{- with $pMeta.summary -}}
+    {{- $item = merge $item (dict "summary" .) -}}
+  {{- end -}}
+  {{- if not .PublishDate.IsZero -}}
+    {{- $item = merge $item (dict "date_published" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if not .Lastmod.IsZero -}}
+    {{- $item = merge $item (dict "date_modified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if gt (len $itemAuthors) 0 -}}
+    {{- $item = merge $item (dict "authors" $itemAuthors) -}}
+  {{- end -}}
+  {{- $allTags := $pMeta.categories | append $pMeta.tags | uniq -}}
+  {{- if gt (len $allTags) 0 -}}
+    {{- $item = merge $item (dict "tags" $allTags) -}}
+  {{- end -}}
+  {{- $resolved := partialCached "resolve-image.html" . .Path .RelPermalink .Language.Lang -}}
+  {{- $imgURL := $resolved.absURL -}}
+  {{- if and (eq $imgURL "") $resolved.res -}}
+    {{- $res := $resolved.res -}}
+    {{- if and (reflect.IsImageResourceProcessable $res) (ne $res.MediaType.SubType "gif") -}}
+      {{- $w := 0 -}}
+      {{- $h := 0 -}}
+      {{- with try $res.Width }}{{ with .Value }}{{ $w = . }}{{ end }}{{ end -}}
+      {{- with try $res.Height }}{{ with .Value }}{{ $h = . }}{{ end }}{{ end -}}
+      {{- if and (ge $w 1200) (ge $h 630) -}}
+        {{- with try ($res.Fill "1200x630 Smart jpg q85") -}}
+          {{- with .Value }}{{ $imgURL = .Permalink }}{{ else }}{{ $imgURL = $res.Permalink }}{{ end -}}
+        {{- end -}}
+      {{- else if or (gt $w 1200) (gt $h 1200) -}}
+        {{- with try ($res.Fit "1200x1200 jpg q85") -}}
+          {{- with .Value }}{{ $imgURL = .Permalink }}{{ else }}{{ $imgURL = $res.Permalink }}{{ end -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $imgURL = $res.Permalink -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $imgURL = $res.Permalink -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if ne $imgURL "" -}}
+    {{- $item = merge $item (dict "image" $imgURL) -}}
+  {{- end -}}
+
+  {{- $aiExt := dict
+    "markdown_url" ($pMeta.markdownURL | default .Permalink)
+    "word_count" .WordCount
+    "estimated_tokens" $pMeta.estimatedTokens
+    "reading_time_minutes" .ReadingTime
+  -}}
+  {{- if gt (len $pMeta.categories) 0 -}}
+    {{- $aiExt = merge $aiExt (dict "categories" $pMeta.categories) -}}
+  {{- end -}}
+  {{- if gt (len $pMeta.translations) 0 -}}
+    {{- $aiExt = merge $aiExt (dict "translations" $pMeta.translations) -}}
+  {{- end -}}
+  {{- $item = merge $item (dict "_ai" $aiExt) -}}
+
+  {{- $items = $items | append $item -}}
+{{- end -}}
+
+{{- $feed := dict
+  "version" "https://jsonfeed.org/version/1.1"
+  "title" $title
+  "home_page_url" .Permalink
+  "description" $desc
+  "language" (site.Language.Locale | default site.Language.Lang)
+  "items" $items
+-}}
+{{- if $feedURL -}}
+  {{- $feed = merge $feed (dict "feed_url" $feedURL) -}}
+{{- end -}}
+{{- if $siteAuthorName -}}
+  {{- $feed = merge $feed (dict "authors" (slice (dict "name" $siteAuthorName "url" site.BaseURL))) -}}
+{{- end -}}
+{{- jsonify (dict "noHTMLEscape" true) $feed -}}

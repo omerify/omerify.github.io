@@ -1,0 +1,133 @@
+{{ define "main" }}
+{{ $mainSections := .Site.Params.mainSections | default (slice "posts") }}
+{{ $isPost := in $mainSections .Type }}
+{{ $hasHeadings := in .TableOfContents "<li" }}
+{{ $siteMaster := ne .Site.Params.showtoc false }}
+{{ $showToc := and $hasHeadings $siteMaster (eq .Params.toc true) }}
+<article class="post{{ if $showToc }} has-toc{{ end }}">
+    <div class="post-layout{{ if $showToc }} with-toc{{ end }}">
+        <header class="post-header">
+            <h1>{{ .Title }}</h1>
+
+            {{ if $isPost }}
+            <div class="post-meta">
+                {{ $authors := .GetTerms "authors" }}
+                {{ if $authors }}
+                    <span class="meta-item meta-author">{{ partialCached "icon.html" "user" "user" }}<span>
+                    {{ range $index, $author := $authors }}
+                        {{ if gt $index 0 }}, {{ end }}
+                        <a href="{{ $author.RelPermalink }}">{{ $author.LinkTitle }}</a>
+                    {{ end }}
+                    </span></span>
+                {{ else }}
+                    {{ $authorName := "" }}
+                    {{ with site.Params.author }}
+                        {{ if reflect.IsMap . }}{{ $authorName = .name }}{{ else }}{{ $authorName = . }}{{ end }}
+                    {{ end }}
+                    {{ with $authorName }}
+                    <span class="meta-item meta-author">{{ partialCached "icon.html" "user" "user" }}<span>{{ . }}</span></span>
+                    {{ end }}
+                {{ end }}
+
+                {{ if not .Date.IsZero }}
+                <span class="meta-item meta-date">{{ partialCached "icon.html" "calendar" "calendar" }}{{ partial "date.html" . }}</span>
+                {{ end }}
+                {{ if and (not .Lastmod.IsZero) (not .Date.IsZero) (gt .Lastmod.Unix .Date.Unix) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+                <span class="meta-item meta-updated">{{ partialCached "icon.html" "refresh" "refresh" }}<span>{{ T "updated" }}: {{ partial "date.html" .Lastmod }}</span></span>
+                {{ end }}
+                {{ if gt .ReadingTime 0 }}
+                <span class="meta-item meta-reading">{{ partialCached "icon.html" "clock" "clock" }}<span>{{ T "reading_time" .ReadingTime }}</span></span>
+                {{ end }}
+
+                {{ if ne .Site.Params.ShowCategories false }}
+                    {{ $categories := .GetTerms "categories" }}
+                    {{ if $categories }}
+                    <span class="meta-item meta-categories">{{ partialCached "icon.html" "folder" "folder" }}<span>
+                    {{ range $index, $cat := $categories }}
+                        {{ if gt $index 0 }}, {{ end }}
+                        <a href="{{ $cat.RelPermalink }}">{{ $cat.LinkTitle }}</a>
+                    {{ end }}
+                    </span></span>
+                    {{ end }}
+                {{ end }}
+            </div>
+            {{ end }}
+        </header>
+
+        {{ if $showToc }}
+        <aside class="post-toc" aria-label="{{ T "table_of_contents" }}">
+            <details class="post-toc-details" open>
+                <summary class="toc-title">
+                    <span>{{ T "table_of_contents" }}</span>
+                    <span class="toc-chevron">{{ partialCached "icon.html" "chevron-down" "chevron-down" }}</span>
+                </summary>
+                {{ .TableOfContents }}
+            </details>
+            {{- /* Collapse on small screens while the page is still being parsed, before first paint, so the
+                   open-then-close jump (layout shift) of the deferred theme.js never happens. Without JS it stays open. */}}
+            <script>(function (d) { if (window.matchMedia && !window.matchMedia("(min-width: 80rem)").matches) { d.removeAttribute("open"); } })(document.currentScript.previousElementSibling);</script>
+        </aside>
+        {{ end }}
+
+        <div class="post-content">
+            {{ .Content }}
+        </div>
+
+        {{ if $isPost }}
+        <footer class="post-footer">
+            {{ $tags := .GetTerms "tags" }}
+            {{ if $tags }}
+            <div class="post-tags">
+                <span class="tags-label">{{ T "tags" }}:</span>
+                <div class="tags-container">
+                    {{ range $tags }}
+                    <a href="{{ .RelPermalink }}" class="tag-link">#{{ if .File }}{{ .Title }}{{ else }}{{ .Data.Term }}{{ end }}</a>
+                    {{ end }}
+                </div>
+            </div>
+            {{ end }}
+
+            {{ $related := (where .Site.RegularPages "Type" "in" $mainSections).Related . | first 3 }}
+            {{ with $related }}
+            <section class="related-posts" aria-labelledby="related-title">
+                <h2 class="footer-heading" id="related-title">{{ T "related_posts" }}</h2>
+                <ul class="related-list">
+                    {{ range . }}
+                    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if not .Date.IsZero }} {{ partial "date.html" . }}{{ end }}</li>
+                    {{ end }}
+                </ul>
+            </section>
+            {{ end }}
+
+            {{ if ne .Site.Params.ShowCopyLink false }}
+                {{ partial "share-copy.html" . }}
+            {{ end }}
+
+            {{ if or .PrevInSection .NextInSection }}
+            <nav class="post-navigation" aria-label="{{ T "post_navigation" }}">
+                <div class="nav-links">
+                    {{ if .PrevInSection }}
+                    <a href="{{ .PrevInSection.RelPermalink }}" class="nav-prev" rel="prev">
+                        <span class="nav-label">{{ partialCached "icon.html" "arrow-left" "arrow-left" }}{{ T "previous_post" }}</span>
+                        <span class="nav-title">{{ .PrevInSection.Title }}</span>
+                    </a>
+                    {{ else }}
+                    <div class="nav-prev empty" aria-hidden="true"></div>
+                    {{ end }}
+
+                    {{ if .NextInSection }}
+                    <a href="{{ .NextInSection.RelPermalink }}" class="nav-next" rel="next">
+                        <span class="nav-label">{{ T "next_post" }}{{ partialCached "icon.html" "arrow-right" "arrow-right" }}</span>
+                        <span class="nav-title">{{ .NextInSection.Title }}</span>
+                    </a>
+                    {{ else }}
+                    <div class="nav-next empty" aria-hidden="true"></div>
+                    {{ end }}
+                </div>
+            </nav>
+            {{ end }}
+        </footer>
+        {{ end }}
+    </div>
+</article>
+{{ end }}

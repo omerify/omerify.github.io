@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+{{- $defaultTheme := .Site.Params.defaultTheme | default "auto" -}}
+<html lang="{{ .Site.Language.Lang }}"{{ with .Site.Language.Direction }} dir="{{ . }}"{{ end }}{{ if in (slice "light" "dark") $defaultTheme }} data-theme="{{ $defaultTheme }}" data-theme-mode="{{ $defaultTheme }}"{{ else }} data-theme-mode="auto"{{ end }}>
+{{ partial "head.html" . }}
+<body>
+    <a class="skip-link" href="#main-content">{{ T "skip_to_content" }}</a>
+    {{ partial "header.html" . }}
+    <main id="main-content" class="container" data-copy-code="{{ T "copy_code" }}" data-code-copied="{{ T "code_copied" }}">
+        {{ block "main" . }}{{ end }}
+    </main>
+    {{ partialCached "footer.html" . .Site.Language.Lang }}
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="{{ T "back_to_top" }}" title="{{ T "back_to_top" }}">{{ partialCached "icon.html" "arrow-up" "arrow-up" }}</button>
+    <span id="new-tab-note" hidden>{{ T "opens_in_new_tab" }}</span>
+    {{ partialCached "search-dialog.html" . .Site.Language.Lang }}
+    {{ $script := resources.Get "js/theme.js" | minify | fingerprint }}
+    <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer onerror="document.documentElement.removeAttribute('data-js')"></script>
+    {{ partial "extend_footer.html" . }}
+</body>
+</html>

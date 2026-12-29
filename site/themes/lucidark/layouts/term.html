@@ -1,0 +1,45 @@
+{{ define "main" }}
+<header class="list-header">
+    {{ if eq .Data.Plural "authors" }}
+        <h1 class="author-title">{{ .Title }}</h1>
+        {{ with .Params.bio }}
+            <p class="author-bio">{{ . }}</p>
+        {{ end }}
+        {{ with .Params.social }}
+        <div class="social-links">
+            {{ $website := .website | default .homepage }}
+            {{ if $website }}<a href="{{ $website }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">{{ T "website" }}</a>{{ end }}
+            {{ if .x }}<a href="{{ .x }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">X</a>{{ end }}
+            {{ if .instagram }}<a href="{{ .instagram }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Instagram</a>{{ end }}
+            {{ if .youtube }}<a href="{{ .youtube }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">YouTube</a>{{ end }}
+            {{ if .github }}<a href="{{ .github }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">GitHub</a>{{ end }}
+            {{ if .linkedin }}<a href="{{ .linkedin }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">LinkedIn</a>{{ end }}
+            {{ if .mastodon }}<a href="{{ .mastodon }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Mastodon</a>{{ end }}
+            {{ if .bluesky }}<a href="{{ .bluesky }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Bluesky</a>{{ end }}
+        </div>
+        {{ end }}
+    {{ else if eq .Data.Plural "categories" }}
+        <h1>{{ .Title }}</h1>
+    {{ else if eq .Data.Plural "tags" }}
+        <h1><span class="term-hash" aria-hidden="true">#</span>{{ if .File }}{{ .Title }}{{ else }}{{ .Data.Term }}{{ end }}</h1>
+    {{ else }}
+        <h1>{{ .Title }}</h1>
+    {{ end }}
+
+    {{ if .Content }}<div class="list-content">{{ .Content }}</div>{{ end }}
+</header>
+
+{{ $pag := partial "paginator.html" . }}
+<div class="post-list">
+    {{ with $pag }}
+        {{ range .Pages }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ else }}
+        {{ range .Pages }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ end }}
+</div>
+{{ partial "pagination.html" $pag }}
+{{ end }}

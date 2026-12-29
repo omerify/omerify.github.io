@@ -1,0 +1,16 @@
+# Hugo build outputs & caches
+site/public/
+site/resources/_gen/
+site/.hugo_build.lock
+
+# Local binaries & ignored backup videos
+site/hugo*.exe
+*.exe
+*.mp4
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~

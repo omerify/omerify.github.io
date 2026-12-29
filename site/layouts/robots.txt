@@ -1,0 +1,47 @@
+# {{ .Site.Title }} ({{ strings.TrimSuffix "/" site.BaseURL }})
+# AI & Agent Discovery:
+#   LLMs Index:      {{ "llms.txt" | absURL }}
+#   LLMs Full Text:  {{ "llms-full.txt" | absURL }}
+#   Archive JSON:    {{ "api/posts.json" | absURL }}
+#   Turkish Catalog: {{ "tr/api/posts.json" | absURL }}
+#   English Catalog: {{ "en/api/posts.json" | absURL }}
+#   Markdown Access: Send "Accept: text/markdown" or append "index.md" to any page URL.
+#   AI Usage Policy: Unrestricted (search=yes, ai-input=yes, ai-train=yes)
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: {{ "sitemap.xml" | absURL }}

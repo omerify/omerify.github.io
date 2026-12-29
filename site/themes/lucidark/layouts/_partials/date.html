@@ -1,0 +1,7 @@
+{{- /* Localized date. Accepts a Page (uses .Date) or a time.Time value. Layout comes from params.dateFormat (Go layout or :date_long etc.). */ -}}
+{{- $d := . -}}
+{{- if ne (printf "%T" .) "time.Time" -}}
+  {{- $d = .Date -}}
+{{- end -}}
+{{- $fmt := site.Params.dateFormat | default "2006-01-02" -}}
+<time datetime="{{ $d.Format "2006-01-02" }}">{{ $d | time.Format $fmt }}</time>

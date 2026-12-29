@@ -1,0 +1,90 @@
+<header class="site-header">
+    <div class="header-inner">
+        <div class="logo">
+            <a href="{{ .Site.Home.RelPermalink }}" class="logo-link">
+                {{ partialCached "site-logo.html" . .Site.Language.Lang }}
+                <span class="site-title">{{ .Site.Title }}</span>
+            </a>
+        </div>
+
+        <div class="header-actions">
+            {{ if site.SearchClient }}
+            <button type="button" id="search-toggle" class="search-btn" aria-haspopup="dialog" aria-controls="search-dialog" aria-label="{{ T "search" }}" title="{{ T "search_shortcut" }}">{{ partialCached "icon.html" "search" "search" }}</button>
+            {{ end }}
+            <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="{{ if .Site.Menus.main }}header-nav {{ end }}header-prefs" aria-label="{{ T "toggle_menu" }}">{{ partialCached "icon.html" "menu" "menu" }}{{ partialCached "icon.html" "close" "close" }}</button>
+        </div>
+
+        <div class="header-prefs" id="header-prefs">
+            {{ if gt (len hugo.Sites) 1 }}
+            {{ $ctx := . }}
+            {{- $currentLabel := .Site.Language.Label | default .Site.Language.Lang -}}
+            <div class="lang-selector">
+                <button type="button" class="lang-btn" aria-expanded="false" aria-controls="lang-menu" aria-label="{{ T "language" }}: {{ $currentLabel }}">{{ partialCached "icon.html" "globe" "globe" }}<span class="lang-label">{{ $currentLabel }}</span>{{ partialCached "icon.html" "chevron-down" "chevron-down" }}</button>
+                <ul class="lang-dropdown" id="lang-menu">
+                    {{ range hugo.Sites }}
+                        {{ $lang := .Language.Lang }}
+                        {{ $target := .Home.RelPermalink }}
+                        {{ if ne $ctx.Kind "404" }}
+                            {{ range $ctx.AllTranslations }}
+                                {{ if eq .Language.Lang $lang }}{{ $target = .RelPermalink }}{{ end }}
+                            {{ end }}
+                        {{ end }}
+                        <li><a href="{{ $target }}" hreflang="{{ .Language.Locale | default $lang }}" lang="{{ $lang }}"{{ if eq $lang $ctx.Language.Lang }} aria-current="true"{{ end }}>{{ .Language.Label | default $lang }}</a></li>
+                    {{ end }}
+                </ul>
+            </div>
+            {{ end }}
+            {{- $defaultMode := .Site.Params.defaultTheme | default "auto" -}}
+            {{- if not (in (slice "light" "dark") $defaultMode) }}{{ $defaultMode = "auto" }}{{ end -}}
+            {{- $initialThemeLabel := T (printf "theme_%s" $defaultMode) -}}
+            <div class="theme-selector">
+                <button type="button" id="theme-toggle" class="theme-btn" aria-expanded="false" aria-controls="theme-menu" aria-label="{{ $initialThemeLabel }}" title="{{ $initialThemeLabel }}" data-label-auto="{{ T "theme_auto" }}" data-label-light="{{ T "theme_light" }}" data-label-dark="{{ T "theme_dark" }}">{{ partialCached "icon.html" "monitor" "monitor" }}{{ partialCached "icon.html" "sun" "sun" }}{{ partialCached "icon.html" "moon" "moon" }}<span class="theme-label" aria-hidden="true">{{ T (printf "theme_option_%s" $defaultMode) }}</span><span class="theme-chevron">{{ partialCached "icon.html" "chevron-down" "chevron-down" }}</span></button>
+                <ul class="theme-dropdown" id="theme-menu">
+                    <li><button type="button" class="theme-option" data-theme-value="auto" aria-pressed="{{ eq $defaultMode "auto" }}">{{ partialCached "icon.html" "monitor" "monitor" }}<span>{{ T "theme_option_auto" }}</span>{{ partialCached "icon.html" "check" "check" }}</button></li>
+                    <li><button type="button" class="theme-option" data-theme-value="light" aria-pressed="{{ eq $defaultMode "light" }}">{{ partialCached "icon.html" "sun" "sun" }}<span>{{ T "theme_option_light" }}</span>{{ partialCached "icon.html" "check" "check" }}</button></li>
+                    <li><button type="button" class="theme-option" data-theme-value="dark" aria-pressed="{{ eq $defaultMode "dark" }}">{{ partialCached "icon.html" "moon" "moon" }}<span>{{ T "theme_option_dark" }}</span>{{ partialCached "icon.html" "check" "check" }}</button></li>
+                </ul>
+            </div>
+        </div>
+        {{ if .Site.Menus.main }}
+        <div class="header-bottom" id="header-nav">
+        <nav class="main-nav" aria-label="{{ T "primary_navigation" }}">
+            <ul class="menu">
+                {{ range .Site.Menus.main }}
+                    {{ $url := .URL }}
+                    {{ if and (not .PageRef) (strings.HasPrefix .URL "/") (not (strings.HasPrefix .URL "//")) }}{{ $url = .URL | relLangURL }}{{ end }}
+                    {{ if .HasChildren }}
+                    {{ $submenuID := printf "submenu-%s" (.Identifier | default .Name | anchorize) }}
+                    <li class="menu-item has-dropdown">
+                        <div class="menu-item-heading">
+                            {{ if or (eq $url "#") (not $url) }}
+                            <button type="button" class="dropdown-toggle" aria-expanded="false" aria-controls="{{ $submenuID }}" aria-label="{{ .Name }} {{ T "submenu" }}">
+                                {{ .Name }}<span class="dropdown-arrow">{{ partialCached "icon.html" "chevron-down" "chevron-down" }}</span>
+                            </button>
+                            {{ else }}
+                            <a href="{{ $url }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) (eq $.RelPermalink $url) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+                            <button type="button" class="dropdown-toggle" aria-expanded="false" aria-controls="{{ $submenuID }}" aria-label="{{ .Name }} {{ T "submenu" }}">
+                                <span class="dropdown-arrow">{{ partialCached "icon.html" "chevron-down" "chevron-down" }}</span>
+                            </button>
+                            {{ end }}
+                        </div>
+                        <ul class="submenu" id="{{ $submenuID }}">
+                            {{ range .Children }}
+                            {{ $curl := .URL }}
+                            {{ if and (not .PageRef) (strings.HasPrefix .URL "/") (not (strings.HasPrefix .URL "//")) }}{{ $curl = .URL | relLangURL }}{{ end }}
+                            <li><a href="{{ $curl }}"{{ if or ($.IsMenuCurrent "main" .) (eq $.RelPermalink $curl) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                            {{ end }}
+                        </ul>
+                    </li>
+                    {{ else }}
+                    <li class="menu-item">
+                        <a href="{{ $url }}"{{ if or ($.IsMenuCurrent "main" .) (eq $.RelPermalink $url) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+                    </li>
+                    {{ end }}
+                {{ end }}
+            </ul>
+        </nav>
+        </div>
+        {{ end }}
+    </div>
+</header>

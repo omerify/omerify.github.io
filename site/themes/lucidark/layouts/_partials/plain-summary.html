@@ -1,0 +1,21 @@
+{{- /* Returns clean single-line plain text for a page's summary, stripping media shortcode
+       UI blocks (embed-consent figures, video/audio fallback text, audio wrapper) and heading
+       anchor links so UI text never leaks into meta descriptions, post lists, or RSS feeds.
+       When an auto-generated .Summary contains a media block, falls back to .Content so the
+       stripped notice does not starve Hugo's ~70-word summary budget or leave an unclosed tag. */ -}}
+{{- $mediaOpenRE := `(?i)<(?:figure|video|audio)\b|<div\s+class="post-audio"\b` -}}
+{{- $stripRE := `(?s)<figure\b[^>]*>.*?</figure>|<div\s+class="post-audio"[^>]*>.*?</div>|<video\b[^>]*>.*?</video>|<audio\b[^>]*>.*?</audio>|<a\s+class="heading-anchor"[^>]*>.*?</a>` -}}
+{{- $blockBreakRE := `(?i)</(?:h[1-6]|p|li|div|blockquote|tr|dd|dt)>|<br\s*/?>` -}}
+{{- $fromContent := false -}}
+{{- $source := .Summary -}}
+{{- if and (not (isset .Params "summary")) (not (strings.Contains .RawContent "<!--more-->")) (findRE $mediaOpenRE .Summary) -}}
+  {{- $source = .Content -}}
+  {{- $fromContent = true -}}
+{{- end -}}
+{{- $clean := $source | replaceRE $stripRE "" | replaceRE $blockBreakRE " " | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- if $fromContent -}}
+  {{- $cap := site.Params.summaryLength | default 160 -}}
+  {{- if lt $cap 300 }}{{ $cap = 300 }}{{ end -}}
+  {{- $clean = $clean | truncate $cap | htmlUnescape -}}
+{{- end -}}
+{{- return $clean -}}

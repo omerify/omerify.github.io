@@ -1,0 +1,25 @@
+{{- /* Single source of truth for paginated list templates (home, section, term) and <head> metadata.
+       Keeping .Paginate in one partial ensures <head> and list templates never pass conflicting options
+       or trigger Hugo's "paginator already initialized" error.
+       Supports optional front matter `pagerSize` (int) and `paginate: false` on _index.md pages. */ -}}
+{{- $pag := "" -}}
+{{- if ne .Params.paginate false -}}
+  {{- $pages := "" -}}
+  {{- $hasPages := false -}}
+  {{- if .IsHome -}}
+    {{- $mainSections := .Site.Params.mainSections | default (slice "posts") -}}
+    {{- $pages = where .Site.RegularPages "Type" "in" $mainSections -}}
+    {{- $hasPages = true -}}
+  {{- else if or (eq .Kind "section") (eq .Kind "term") -}}
+    {{- $pages = .Pages -}}
+    {{- $hasPages = true -}}
+  {{- end -}}
+  {{- if $hasPages -}}
+    {{- with .Params.pagerSize -}}
+      {{- $pag = $.Paginate $pages (int .) -}}
+    {{- else -}}
+      {{- $pag = .Paginate $pages -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pag -}}

@@ -1,0 +1,12 @@
+{{ define "main" }}
+<section class="error-404">
+    <h1>404</h1>
+    <h2>{{ T "page_not_found" }}</h2>
+    <p>
+        {{ T "404_text" }}
+    </p>
+    <a href="{{ .Site.Home.RelPermalink }}" class="page-link">
+        {{ T "return_homepage" }}
+    </a>
+</section>
+{{ end }}

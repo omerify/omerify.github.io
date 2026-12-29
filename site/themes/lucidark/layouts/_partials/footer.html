@@ -1,0 +1,25 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        {{ $rss := .Site.Home.OutputFormats.Get "rss" }}
+        {{ if or .Site.Params.socialIcons $rss }}
+        <div class="social-icons">
+            {{ range .Site.Params.socialIcons }}
+                {{ if ne (lower .name) "rss" }}
+                <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">{{ .name }}</a>
+                {{ end }}
+            {{ end }}
+            {{ with $rss }}
+            <a href="{{ .RelPermalink }}" aria-label="RSS">RSS</a>
+            {{ end }}
+        </div>
+        {{ end }}
+
+        {{- /* The year is evaluated at build time. With params.startYear the footer shows a range, e.g. 2024–2026. */ -}}
+        {{ $year := now.Year }}
+        {{ $copyYear := string $year }}
+        {{ with .Site.Params.startYear }}{{ if lt (int .) $year }}{{ $copyYear = printf "%d–%d" (int .) $year }}{{ end }}{{ end }}
+        <div class="footer-content">
+            <p>&copy; {{ $copyYear }} <a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>. {{ T "all_rights_reserved" }}</p>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,141 @@
+{{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+{{- $posts := where .Site.RegularPages "Type" "in" $mainSections -}}
+{{- $posts = where $posts "Params.noindex" "ne" true -}}
+{{- $pages := where .Site.RegularPages "Section" "pages" -}}
+{{- $pages = where $pages "Params.noindex" "ne" true -}}
+{{- $lang := .Language.Lang -}}
+
+{{- $pageItems := slice -}}
+{{- range $pages -}}
+  {{- $pMeta := partial "ai-page-meta.html" . -}}
+  {{- $entry := dict
+    "title" .Title
+    "url" .Permalink
+    "markdown_url" ($pMeta.markdownURL | default .Permalink)
+    "description" $pMeta.summary
+    "word_count" .WordCount
+    "estimated_tokens" $pMeta.estimatedTokens
+  -}}
+  {{- with $pMeta.image -}}
+    {{- $entry = merge $entry (dict "image" .) -}}
+  {{- end -}}
+  {{- if gt (len $pMeta.translations) 0 -}}
+    {{- $entry = merge $entry (dict "translations" $pMeta.translations) -}}
+  {{- end -}}
+  {{- $pageItems = $pageItems | append $entry -}}
+{{- end -}}
+
+{{- $postItems := slice -}}
+{{- range $posts -}}
+  {{- $pMeta := partial "ai-page-meta.html" . -}}
+  {{- $entry := dict
+    "title" .Title
+    "url" .Permalink
+    "markdown_url" ($pMeta.markdownURL | default .Permalink)
+    "description" $pMeta.summary
+    "authors" $pMeta.authors
+    "categories" $pMeta.categories
+    "tags" $pMeta.tags
+    "word_count" .WordCount
+    "estimated_tokens" $pMeta.estimatedTokens
+    "reading_time_minutes" .ReadingTime
+  -}}
+  {{- with $pMeta.image -}}
+    {{- $entry = merge $entry (dict "image" .) -}}
+  {{- end -}}
+  {{- if not .PublishDate.IsZero -}}
+    {{- $entry = merge $entry (dict "date" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if not .Lastmod.IsZero -}}
+    {{- $entry = merge $entry (dict "lastmod" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if gt (len $pMeta.translations) 0 -}}
+    {{- $entry = merge $entry (dict "translations" $pMeta.translations) -}}
+  {{- end -}}
+  {{- $relPages := where (.Site.RegularPages.Related .) "Params.noindex" "ne" true | first 5 -}}
+  {{- if gt (len $relPages) 0 -}}
+    {{- $relItems := slice -}}
+    {{- range $relPages -}}
+      {{- $rMD := .Permalink -}}
+      {{- with .OutputFormats.Get "Markdown" }}{{ $rMD = .Permalink }}{{ end -}}
+      {{- $relItems = $relItems | append (dict "title" .Title "url" .Permalink "markdown_url" $rMD) -}}
+    {{- end -}}
+    {{- $entry = merge $entry (dict "related" $relItems) -}}
+  {{- end -}}
+  {{- $postItems = $postItems | append $entry -}}
+{{- end -}}
+
+{{- $catalog := dict
+  "schema_version" "1.1"
+  "site" .Site.Title
+  "description" (.Site.Params.description | default "")
+  "base_url" site.BaseURL
+  "home_url" .Permalink
+  "language" (.Language.Locale | default $lang)
+  "ai_policy" (dict
+    "search" true
+    "ai_input" true
+    "ai_train" true
+    "content_signal" "search=yes, ai-input=yes, ai-train=yes"
+    "attribution" (printf "%s (Ömer Serdar ÖREN)" .Site.Title)
+  )
+  "endpoints" (dict
+    "root_llms_txt" ("llms.txt" | absURL)
+    "root_llms_full_txt" ("llms-full.txt" | absURL)
+    "llms_txt" (printf "%s/llms.txt" $lang | absURL)
+    "llms_full_txt" (printf "%s/llms-full.txt" $lang | absURL)
+    "llms_recent_txt" (printf "%s/llms-recent.txt" $lang | absURL)
+    "json_feed" (printf "%s/feed.json" $lang | absURL)
+    "rss_feed" (printf "%s/index.xml" $lang | absURL)
+    "posts_catalog" (printf "%s/api/posts.json" $lang | absURL)
+  )
+  "total_pages" (len $pageItems)
+  "total_posts" (len $postItems)
+  "pages" $pageItems
+  "posts" $postItems
+-}}
+{{- jsonify (dict "noHTMLEscape" true) $catalog -}}
+
+{{- /* Also publish a global multilingual directory at /api/posts.json when rendering default language */ -}}
+{{- if eq $lang hugo.Sites.Default.Language.Lang -}}
+  {{- $langCatalogs := slice -}}
+  {{- range hugo.Sites -}}
+    {{- $sLang := .Language.Lang -}}
+    {{- $sPosts := where (where .RegularPages "Type" "in" $mainSections) "Params.noindex" "ne" true -}}
+    {{- $sPages := where (where .RegularPages "Section" "pages") "Params.noindex" "ne" true -}}
+    {{- $langCatalogs = $langCatalogs | append (dict
+      "lang" $sLang
+      "locale" (.Language.Locale | default $sLang)
+      "label" (.Language.Label | default $sLang)
+      "home_url" .Home.Permalink
+      "home_markdown_url" (printf "%s/index.md" $sLang | absURL)
+      "llms_txt" (printf "%s/llms.txt" $sLang | absURL)
+      "llms_full_txt" (printf "%s/llms-full.txt" $sLang | absURL)
+      "llms_recent_txt" (printf "%s/llms-recent.txt" $sLang | absURL)
+      "posts_catalog" (printf "%s/api/posts.json" $sLang | absURL)
+      "json_feed" (printf "%s/feed.json" $sLang | absURL)
+      "rss_feed" (printf "%s/index.xml" $sLang | absURL)
+      "total_pages" (len $sPages)
+      "total_posts" (len $sPosts)
+    ) -}}
+  {{- end -}}
+  {{- $globalIndex := dict
+    "schema_version" "1.1"
+    "site" .Site.Title
+    "base_url" site.BaseURL
+    "default_language" hugo.Sites.Default.Language.Lang
+    "llms_txt" ("llms.txt" | absURL)
+    "llms_full_txt" ("llms-full.txt" | absURL)
+    "content_negotiation" "Send 'Accept: text/markdown' to any page URL or append 'index.md' to retrieve clean Markdown."
+    "ai_policy" (dict
+      "search" true
+      "ai_input" true
+      "ai_train" true
+      "content_signal" "search=yes, ai-input=yes, ai-train=yes"
+      "attribution" (printf "%s (Ömer Serdar ÖREN)" .Site.Title)
+    )
+    "languages" $langCatalogs
+  -}}
+  {{- $rootAPI := resources.FromString "api/posts.json" (jsonify (dict "noHTMLEscape" true) $globalIndex) -}}
+  {{- $noop := $rootAPI.RelPermalink -}}
+{{- end -}}

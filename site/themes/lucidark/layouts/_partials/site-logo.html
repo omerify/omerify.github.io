@@ -1,0 +1,52 @@
+{{- /* Renders the header logo <img> with intrinsic width/height to prevent layout shift (CLS),
+       automatically downscaling oversized raster assets to 132px high (3x Retina of 44px). */ -}}
+{{- with .Site.Params.logo -}}
+  {{- $logoSrc := . -}}
+  {{- $logoW := 0 -}}
+  {{- $logoH := 0 -}}
+  {{- if not (or (hasPrefix . "http://") (hasPrefix . "https://") (hasPrefix . "//")) -}}
+    {{- $trimmed := strings.TrimPrefix "/" . -}}
+    {{- with resources.Get $trimmed -}}
+      {{- $res := . -}}
+      {{- $origW := 0 -}}
+      {{- $origH := 0 -}}
+      {{- if and (reflect.IsImageResourceProcessable $res) (ne $res.MediaType.SubType "gif") -}}
+        {{- with try $res.Width }}{{ with .Value }}{{ $origW = . }}{{ end }}{{ end -}}
+        {{- with try $res.Height }}{{ with .Value }}{{ $origH = . }}{{ end }}{{ end -}}
+        {{- if gt $origH 132 -}}
+          {{- with try ($res.Resize "x132 Lanczos") -}}
+            {{- with .Err -}}
+              {{- warnf "site-logo: could not resize logo %q (%s)" $res.Name . -}}
+            {{- else with .Value -}}
+              {{- $res = . -}}
+              {{- $origW = .Width -}}
+              {{- $origH = .Height -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- else if eq $res.MediaType.SubType "svg" -}}
+        {{- $matches := findRESubmatch `viewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)` $res.Content 1 -}}
+        {{- if gt (len $matches) 0 -}}
+          {{- $m := index $matches 0 -}}
+          {{- $vw := float (index $m 1) -}}
+          {{- $vh := float (index $m 2) -}}
+          {{- if and (gt $vw 0.0) (gt $vh 0.0) -}}
+            {{- $logoH = 44 -}}
+            {{- $logoW = math.Max 1 (math.Round (div (mul $vw 44.0) $vh)) | int -}}
+          {{- end -}}
+        {{- end -}}
+      {{- else if reflect.IsImageResourceWithMeta $res -}}
+        {{- with try $res.Width }}{{ with .Value }}{{ $origW = . }}{{ end }}{{ end -}}
+        {{- with try $res.Height }}{{ with .Value }}{{ $origH = . }}{{ end }}{{ end -}}
+      {{- end -}}
+      {{- if and (gt $origW 0) (gt $origH 0) -}}
+        {{- $logoH = 44 -}}
+        {{- $logoW = math.Max 1 (math.Round (div (mul (float $origW) 44.0) (float $origH))) | int -}}
+      {{- end -}}
+      {{- $logoSrc = $res.RelPermalink -}}
+    {{- else -}}
+      {{- $logoSrc = $trimmed | relURL -}}
+    {{- end -}}
+  {{- end -}}
+<img src="{{ $logoSrc }}"{{ if and $logoW $logoH }} width="{{ $logoW }}" height="{{ $logoH }}"{{ end }} alt="">
+{{- end -}}

@@ -1,0 +1,19 @@
+{{ define "main" }}
+<h1 class="visually-hidden">{{ .Site.Title }}</h1>
+{{ $pag := partial "paginator.html" . }}
+<div class="post-list">
+    <!-- Lists only regular pages from the configured mainSections (default: posts) -->
+    {{ with $pag }}
+        {{ range .Pages }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ else }}
+        {{ $mainSections := .Site.Params.mainSections | default (slice "posts") }}
+        {{ range where .Site.RegularPages "Type" "in" $mainSections }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ end }}
+</div>
+
+{{ partial "pagination.html" $pag }}
+{{ end }}

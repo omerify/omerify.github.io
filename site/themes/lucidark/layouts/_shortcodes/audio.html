@@ -1,0 +1,29 @@
+{{- /* Parameters: src (required, page-bundle resource or URL), title (optional, shown above the player and used as
+       its accessible name), type (optional MIME type; detected from the file extension by default). */ -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- if not $src }}{{ errorf "audio shortcode: missing 'src' (%s)" .Position }}{{ end -}}
+{{- $types := dict "mp3" "audio/mpeg" "m4a" "audio/mp4" "aac" "audio/aac" "ogg" "audio/ogg" "oga" "audio/ogg" "opus" "audio/ogg" "wav" "audio/wav" "flac" "audio/flac" -}}
+{{- $type := .Get "type" | default (index $types (path.Ext $src | strings.TrimPrefix "." | lower)) -}}
+{{- $url := "" -}}
+{{- with (.Page.Resources.Get $src | default (.Page.Resources.GetMatch $src)) -}}
+    {{- $url = .RelPermalink -}}
+{{- else -}}
+    {{- with resources.Get $src -}}
+        {{- $url = .RelPermalink -}}
+    {{- else -}}
+        {{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "//") -}}
+            {{- $url = $src -}}
+        {{- else -}}
+            {{- $url = strings.TrimPrefix "/" $src | relURL -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+<div class="post-audio">
+    {{ with .Get "title" }}
+        <span class="audio-title">{{ . }}</span>
+    {{ end }}
+    <audio controls preload="metadata"{{ with .Get "title" }} aria-label="{{ . }}"{{ end }}>
+        <source src="{{ $url }}"{{ with $type }} type="{{ . }}"{{ end }}>
+        {{ T "audio_unsupported" }}
+    </audio>
+</div>

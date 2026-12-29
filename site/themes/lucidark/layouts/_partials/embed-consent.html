@@ -1,0 +1,54 @@
+{{- /*
+  Click-to-load wrapper for third-party video players (used by the youtube and vimeo shortcodes).
+  No requests are made from the visitor's browser to the provider until the visitor clicks play:
+  the preview image (if any) is fetched during the Hugo build process and served locally from this
+  site. Without JavaScript the link opens the video on the provider's site.
+
+  Context (dict):
+    provider  display name, e.g. "YouTube"
+    src       iframe URL loaded after the click
+    href      provider watch URL (no-JS fallback)
+    title     accessible name of the video
+    thumb     image resource or nil
+*/ -}}
+{{- $provider := .provider -}}
+{{- $providerKey := $provider | lower -}}
+{{- $providerPrivacyName := .providerPrivacyName | default $provider -}}
+{{- $providerPrivacyURL := .providerPrivacyURL | default "" -}}
+{{- $privacyURL := "" -}}
+{{- with site.Params.privacyPage -}}
+  {{- with site.GetPage . -}}{{ $privacyURL = .RelPermalink }}{{- end -}}
+{{- end -}}
+{{- $siteLink := "" -}}
+{{- with $privacyURL -}}
+  {{- $siteLink = printf `<a href="%s">%s</a>` (. | htmlEscape) (T "embed_privacy_link" | htmlEscape) -}}
+{{- end -}}
+{{- $providerLink := "" -}}
+{{- with $providerPrivacyURL -}}
+  {{- $providerLink = printf `<a href="%s" target="_blank" rel="noopener" aria-describedby="new-tab-note">%s</a>` (. | htmlEscape) (T "embed_provider_privacy_link" (dict "Provider" $providerPrivacyName) | htmlEscape) -}}
+{{- end -}}
+<figure class="embed-consent" data-provider="{{ $providerKey }}">
+  <div class="embed-consent-frame">
+    <a class="embed-consent-link" href="{{ .href }}" target="_blank" rel="noopener"
+       data-embed-src="{{ .src }}" data-embed-title="{{ .title }}">
+      {{- with .thumb }}
+      <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">
+      {{- end }}
+      <span class="embed-consent-play" aria-hidden="true">
+        {{- if eq $providerKey "youtube" }}
+        <svg viewBox="0 0 68 48" width="68" height="48" focusable="false"><path class="embed-consent-play-bg" d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7A8.5 8.5 0 0 0 1.5 7.7C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z"/><path fill="#fff" d="M27 34.5 45 24 27 13.5z"/></svg>
+        {{- else }}
+        <svg viewBox="0 0 56 56" width="56" height="56" focusable="false"><circle class="embed-consent-play-bg" cx="28" cy="28" r="28"/><path class="embed-consent-play-icon" d="M22.5 18.5 39 28l-16.5 9.5z"/></svg>
+        {{- end }}
+      </span>
+      <span class="embed-consent-label">{{ T "embed_play" (dict "Title" .title) }}</span>
+    </a>
+  </div>
+  <figcaption class="embed-consent-notice">
+    {{ T "embed_notice" (dict "Provider" $provider) }}
+    {{- if and $siteLink $providerLink }} {{ T "embed_privacy_both" (dict "SiteLink" $siteLink "ProviderLink" $providerLink) | safeHTML -}}
+    {{- else if $siteLink }} {{ T "embed_privacy_site_only" (dict "SiteLink" $siteLink) | safeHTML -}}
+    {{- else if $providerLink }} {{ T "embed_privacy_provider_only" (dict "ProviderLink" $providerLink) | safeHTML -}}
+    {{- end }}
+  </figcaption>
+</figure>

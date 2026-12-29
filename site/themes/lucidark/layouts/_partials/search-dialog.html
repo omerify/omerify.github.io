@@ -1,0 +1,23 @@
+{{- with site.SearchClient -}}
+{{- $client := . -}}
+{{- if not hugo.IsDevelopment -}}
+    {{- $client = $client | minify | fingerprint -}}
+{{- end -}}
+<dialog id="search-dialog" class="search-dialog" aria-label="{{ T "search" }}" data-search-client="{{ $client.RelPermalink }}" data-empty="{{ T "search_empty" }}" data-no-results="{{ T "search_no_results" }}" data-loading="{{ T "search_loading" }}" data-error="{{ T "search_error" }}" data-results-one="{{ T "search_results_one" }}" data-results-other="{{ T "search_results_other" }}" data-load-more="{{ T "search_load_more" }}">
+    <div class="search-dialog-inner">
+        <div class="search-input-row">
+            <span class="search-input-icon" aria-hidden="true">{{ partialCached "icon.html" "search" "search" }}</span>
+            <input type="search" id="search-input" class="search-input" placeholder="{{ T "search_placeholder" }}" aria-label="{{ T "search" }}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <button type="button" id="search-clear" class="search-clear" aria-label="{{ T "search_clear" }}" title="{{ T "search_clear" }}" hidden>{{ partialCached "icon.html" "close" "close" }}</button>
+            <button type="button" id="search-close" class="search-close" aria-label="{{ T "search_close" }}" title="{{ T "search_close" }}"><kbd aria-hidden="true">Esc</kbd></button>
+        </div>
+        <div id="search-status" class="search-status" role="status" aria-live="polite"></div>
+        <div id="search-results" class="search-results" role="region" aria-label="{{ T "search_results_label" }}"></div>
+        <div class="search-footer" aria-hidden="true">
+            <span class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> {{ T "search_hint_navigate" }}</span>
+            <span class="search-hint"><kbd>↵</kbd> {{ T "search_hint_open" }}</span>
+            <span class="search-hint"><kbd>Esc</kbd> {{ T "search_hint_close" }}</span>
+        </div>
+    </div>
+</dialog>
+{{- end -}}

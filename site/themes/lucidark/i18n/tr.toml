@@ -1,0 +1,211 @@
+[read_more]
+other = "Devamını oku"
+
+[posts_count]
+one = "1 Yazı"
+other = "{{ .Count }} Yazı"
+
+[tags]
+other = "Etiketler"
+
+[share]
+other = "Paylaş"
+
+[previous_post]
+other = "Önceki Yazı"
+
+[next_post]
+other = "Sonraki Yazı"
+
+[page_not_found]
+other = "Sayfa Bulunamadı"
+
+[404_text]
+other = "Aradığınız içerik mevcut değil, adı değiştirilmiş veya tamamen kaldırılmış olabilir."
+
+[return_homepage]
+other = "Ana Sayfaya Dön"
+
+[reading_time]
+one = "1 dk okuma"
+other = "{{ .Count }} dk okuma"
+
+[table_of_contents]
+other = "İçindekiler"
+
+[theme_auto]
+other = "Tema: Otomatik"
+
+[theme_light]
+other = "Tema: Açık"
+
+[theme_dark]
+other = "Tema: Koyu"
+
+[theme_option_auto]
+other = "Otomatik"
+
+[theme_option_light]
+other = "Açık"
+
+[theme_option_dark]
+other = "Koyu"
+
+[related_posts]
+other = "İlgili Yazılar"
+
+[skip_to_content]
+other = "İçeriğe geç"
+
+[language]
+other = "Dil"
+
+[primary_navigation]
+other = "Ana gezinme"
+
+[post_navigation]
+other = "Yazı gezinmesi"
+
+[all_rights_reserved]
+other = "Tüm hakları saklıdır."
+
+[audio_unsupported]
+other = "Tarayıcınız ses oynatmayı desteklemiyor."
+
+[video_unsupported]
+other = "Tarayıcınız video oynatmayı desteklemiyor."
+
+[submenu]
+other = "alt menüsü"
+
+[website]
+other = "Web sitesi"
+
+[taxonomy_tags]
+other = "Etiketler"
+
+[taxonomy_categories]
+other = "Kategoriler"
+
+[taxonomy_authors]
+other = "Yazarlar"
+
+[copy_link]
+other = "Bağlantıyı kopyala"
+
+[link_copied]
+other = "Kopyalandı"
+
+[toggle_menu]
+other = "Menüyü Aç/Kapat"
+
+[back_to_top]
+other = "Yukarı çık"
+
+[pagination]
+other = "Sayfalama"
+
+[page_first]
+other = "İlk sayfa"
+
+[page_previous]
+other = "Önceki sayfa"
+
+[page_next]
+other = "Sonraki sayfa"
+
+[page_last]
+other = "Son sayfa"
+
+[page_number]
+other = "Sayfa {{ . }}"
+
+[embed_play]
+other = "Videoyu oynat: {{ .Title }}"
+
+[embed_video_title]
+other = "{{ .Provider }} videosu"
+
+[embed_notice]
+other = "Bu video {{ .Provider }} tarafından sağlanmaktadır. Oynat düğmesine tıkladığınızda IP adresiniz ve tarayıcı bilgileriniz {{ .Provider }} sunucularına (yurt dışı dahil) iletilebilir ve çerez kullanılabilir."
+
+[embed_privacy_both]
+other = "Veri aktarımı hakkında ayrıntılar için {{ .SiteLink }} ve {{ .ProviderLink }} inceleyebilirsiniz."
+
+[embed_privacy_site_only]
+other = "Veri aktarımı hakkında ayrıntılar için {{ .SiteLink }} inceleyebilirsiniz."
+
+[embed_privacy_provider_only]
+other = "Veri aktarımı hakkında ayrıntılar için {{ .ProviderLink }} inceleyebilirsiniz."
+
+[embed_privacy_link]
+other = "gizlilik politikamızı"
+
+[embed_provider_privacy_link]
+other = "{{ .Provider }} Gizlilik Politikası'nı"
+
+[updated]
+other = "Güncellendi"
+
+[copy_code]
+other = "Kopyala"
+
+[code_copied]
+other = "Kopyalandı"
+
+[heading_link]
+other = "Bölüm bağlantısı: {{ .Title }}"
+
+[opens_in_new_tab]
+other = "yeni sekmede açılır"
+
+[data_table]
+other = "Tablo"
+
+[search]
+other = "Ara"
+
+[search_shortcut]
+other = "Ara (Ctrl+K)"
+
+[search_placeholder]
+other = "Yazılarda ve sayfalarda ara…"
+
+[search_clear]
+other = "Aramayı temizle"
+
+[search_close]
+other = "Aramayı kapat"
+
+[search_empty]
+other = "Aramak istediğiniz kelime veya ifadeyi yazın."
+
+[search_loading]
+other = "Arama dizini yükleniyor…"
+
+[search_no_results]
+other = "Sonuç bulunamadı."
+
+[search_error]
+other = "Arama dizini yüklenemedi. Lütfen tekrar deneyin."
+
+[search_results_label]
+other = "Arama sonuçları"
+
+[search_results_one]
+other = "1 sonuç"
+
+[search_results_other]
+other = "{count} sonuç"
+
+[search_load_more]
+other = "Daha fazla sonuç göster"
+
+[search_hint_navigate]
+other = "gezin"
+
+[search_hint_open]
+other = "aç"
+
+[search_hint_close]
+other = "kapat"

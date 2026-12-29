@@ -1,0 +1,73 @@
+{{- /* Helper partial returning standardized metadata dict for a page:
+       (authors, categories, tags, summary, image, estimatedTokens, markdownURL, translations). */ -}}
+{{- $page := . -}}
+{{- $mdURL := "" -}}
+{{- with $page.OutputFormats.Get "Markdown" -}}
+  {{- $mdURL = .Permalink -}}
+{{- end -}}
+{{- $summary := $page.Description | default (partialCached "plain-summary.html" $page $page.Path $page.RelPermalink $page.Language.Lang) -}}
+{{- $summary = $summary | replaceRE `\s+` " " | strings.TrimSpace -}}
+
+{{- $imageURL := "" -}}
+{{- $resolved := partialCached "resolve-image.html" $page $page.Path $page.RelPermalink $page.Language.Lang -}}
+{{- if ne $resolved.absURL "" -}}
+  {{- $imageURL = $resolved.absURL -}}
+{{- else if $resolved.res -}}
+  {{- $imageURL = $resolved.res.Permalink -}}
+{{- end -}}
+
+{{- $rawLen := len $page.RawContent -}}
+{{- $estimatedTokens := 0 -}}
+{{- if gt $rawLen 0 -}}
+  {{- $estimatedTokens = div (add $rawLen 3) 4 -}}
+{{- end -}}
+
+{{- $authors := slice -}}
+{{- range $page.GetTerms "authors" -}}
+  {{- $authors = $authors | append .Title -}}
+{{- end -}}
+{{- if eq (len $authors) 0 -}}
+  {{- with $page.Site.Params.author -}}
+    {{- if reflect.IsMap . -}}
+      {{- with .name }}{{ $authors = slice . }}{{ end -}}
+    {{- else -}}
+      {{- $authors = slice . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $categories := slice -}}
+{{- range $page.GetTerms "categories" -}}
+  {{- if .File -}}
+    {{- $categories = $categories | append .Title -}}
+  {{- else -}}
+    {{- $categories = $categories | append .Data.Term -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $tags := slice -}}
+{{- range $page.GetTerms "tags" -}}
+  {{- if .File -}}
+    {{- $tags = $tags | append .Title -}}
+  {{- else -}}
+    {{- $tags = $tags | append .Data.Term -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $translations := dict -}}
+{{- range $page.Translations -}}
+  {{- $tURL := .Permalink -}}
+  {{- with .OutputFormats.Get "Markdown" }}{{ $tURL = .Permalink }}{{ end -}}
+  {{- $translations = merge $translations (dict .Language.Lang $tURL) -}}
+{{- end -}}
+
+{{- return (dict
+  "summary" $summary
+  "image" $imageURL
+  "estimatedTokens" $estimatedTokens
+  "markdownURL" $mdURL
+  "authors" $authors
+  "categories" $categories
+  "tags" $tags
+  "translations" $translations
+) -}}

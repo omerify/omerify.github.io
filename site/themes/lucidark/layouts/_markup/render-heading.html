@@ -1,0 +1,3 @@
+{{- $hasID := isset .Attributes "id" -}}
+{{- $labelTitle := .PlainText | default (.Text | plainify | htmlUnescape) -}}
+<h{{ .Level }}{{ if and (not $hasID) .Anchor }} id="{{ .Anchor }}"{{ end }}{{ range $k, $v := .Attributes }}{{ printf ` %s="%s"` ($k | htmlEscape) (printf "%v" $v | htmlEscape) | safeHTMLAttr }}{{ end }}>{{ .Text }}{{ if and (ge .Level 2) (le .Level 4) .Anchor }}<a class="heading-anchor" href="#{{ .Anchor }}" aria-label="{{ T "heading_link" (dict "Title" $labelTitle) }}"></a>{{ end }}</h{{ .Level }}>

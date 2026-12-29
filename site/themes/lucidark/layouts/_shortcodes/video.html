@@ -1,0 +1,46 @@
+{{- /* Parameters: src (required, page-bundle resource or URL), poster (optional), caption (optional),
+       title (optional, accessible name), type (optional MIME type; detected from the file extension by default). */ -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- if not $src }}{{ errorf "video shortcode: missing 'src' (%s)" .Position }}{{ end -}}
+{{- $types := dict "mp4" "video/mp4" "m4v" "video/mp4" "webm" "video/webm" "ogv" "video/ogg" "mov" "video/quicktime" -}}
+{{- $type := .Get "type" | default (index $types (path.Ext $src | strings.TrimPrefix "." | lower)) -}}
+{{- $url := "" -}}
+{{- with (.Page.Resources.Get $src | default (.Page.Resources.GetMatch $src)) -}}
+    {{- $url = .RelPermalink -}}
+{{- else -}}
+    {{- with resources.Get $src -}}
+        {{- $url = .RelPermalink -}}
+    {{- else -}}
+        {{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "//") -}}
+            {{- $url = $src -}}
+        {{- else -}}
+            {{- $url = strings.TrimPrefix "/" $src | relURL -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $poster := "" -}}
+{{- with .Get "poster" }}
+  {{- $rawPoster := . -}}
+  {{- with ($.Page.Resources.Get $rawPoster | default ($.Page.Resources.GetMatch $rawPoster)) -}}
+    {{- $poster = .RelPermalink -}}
+  {{- else -}}
+    {{- with resources.Get $rawPoster -}}
+      {{- $poster = .RelPermalink -}}
+    {{- else -}}
+      {{- if or (hasPrefix $rawPoster "http://") (hasPrefix $rawPoster "https://") (hasPrefix $rawPoster "//") -}}
+        {{- $poster = $rawPoster -}}
+      {{- else -}}
+        {{- $poster = strings.TrimPrefix "/" $rawPoster | relURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<figure class="post-media">
+    <video controls playsinline preload="metadata"{{ with .Get "title" }} aria-label="{{ . }}"{{ end }}{{ with $poster }} poster="{{ . }}"{{ end }}>
+        <source src="{{ $url }}"{{ with $type }} type="{{ . }}"{{ end }}>
+        {{ T "video_unsupported" }}
+    </video>
+    {{ if .Get "caption" }}
+        <figcaption>{{ .Get "caption" }}</figcaption>
+    {{ end }}
+</figure>

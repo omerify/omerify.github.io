@@ -1,0 +1,87 @@
+{{- $pctx := . -}}
+{{- if .IsHome -}}{{ $pctx = .Site }}{{- end -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+  {{- $pages = where $pctx.RegularPages "Type" "in" $mainSections -}}
+{{- else if eq .Kind "taxonomy" -}}
+  {{- range .Pages -}}
+    {{- $pages = $pages | union .RegularPages -}}
+  {{- end -}}
+  {{- $pages = $pages.ByDate.Reverse -}}
+{{- else -}}
+  {{- $pages = $pctx.RegularPages -}}
+{{- end -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 -}}
+  {{- $pages = $pages | first $limit -}}
+{{- end -}}
+{{- $fullContent := site.Params.rssFullContent | default false -}}
+{{- $baseParsed := urls.Parse site.BaseURL -}}
+{{- $origin := "" -}}
+{{- if and $baseParsed.Scheme $baseParsed.Host -}}
+  {{- $origin = printf "%s://%s" $baseParsed.Scheme $baseParsed.Host -}}
+{{- end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"{{ if $fullContent }} xmlns:content="http://purl.org/rss/1.0/modules/content/"{{ end }}>
+  <channel>
+    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) .Site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ with .Description }}{{ . | replaceRE "\\s+" " " | strings.TrimSpace }}{{ else }}{{ site.Params.description | default .Site.Title | replaceRE "\\s+" " " | strings.TrimSpace }}{{ end }}</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>{{ site.Language.Locale | default site.Language.Lang }}</language>
+    {{- with site.Copyright }}
+    <copyright>{{ . }}</copyright>
+    {{- end }}
+    {{- if gt (len $pages) 0 }}
+    {{- $latest := (index $pages.ByLastmod.Reverse 0).Lastmod }}
+    {{- if not $latest.IsZero }}
+    <lastBuildDate>{{ $latest.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    {{- $authorName := "" }}
+    {{- $authorEmail := "" }}
+    {{- with site.Params.author }}{{ if reflect.IsMap . }}{{ $authorName = .name }}{{ $authorEmail = .email }}{{ else }}{{ $authorName = . }}{{ end }}{{ end }}
+    {{- $authors := .GetTerms "authors" }}
+    {{- if $authors }}{{ $authorName = (index $authors 0).Title }}{{ end }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      {{- if not .PublishDate.IsZero }}
+      <pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      {{- end }}
+      {{- with $authorEmail }}
+      <author>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</author>
+      {{- end }}
+      {{- if $authors }}
+        {{- range $authors }}
+      <dc:creator>{{ .Title }}</dc:creator>
+        {{- end }}
+      {{- else }}
+        {{- with $authorName }}
+      <dc:creator>{{ . }}</dc:creator>
+        {{- end }}
+      {{- end }}
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ with .Description }}{{ . | replaceRE "\\s+" " " | strings.TrimSpace | transform.XMLEscape | safeHTML }}{{ else }}{{ partialCached "plain-summary.html" . .Path .RelPermalink .Language.Lang | transform.XMLEscape | safeHTML }}{{ end }}</description>
+      {{- if $fullContent }}
+      {{- $body := .Content
+          | replaceRE `(?s)<a\s+class="heading-anchor"[^>]*>.*?</a>` ""
+          | replaceRE `\saria-describedby="new-tab-note"` ""
+          | replaceRE `(\shref=")#([^"]*")` (printf "${1}%s#${2}" .Permalink) -}}
+      {{- if $origin -}}
+        {{- $body = $body
+            | replaceRE `(\s(?:src|href|poster)=")/([^/])` (printf "${1}%s/${2}" $origin)
+            | replaceRE `(\ssrcset=")/([^/])` (printf "${1}%s/${2}" $origin)
+            | replaceRE `(\b\d+w,\s*)/([^/])` (printf "${1}%s/${2}" $origin) -}}
+      {{- end }}
+      <content:encoded>{{ printf "<![CDATA[%s]]>" (replace $body "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
+      {{- end }}
+    </item>
+    {{- end }}
+  </channel>
+</rss>

@@ -1,0 +1,72 @@
+{{- /* Accepts a Pager directly (preferred, avoids calling paginator.html twice) or a Page fallback. */ -}}
+{{- $pag := . -}}
+{{- if $pag -}}
+    {{- with try $pag.Kind -}}
+        {{- if not .Err }}{{ $pag = partial "paginator.html" $pag }}{{ end -}}
+    {{- end -}}
+{{- end -}}
+{{- with $pag -}}
+{{- if gt $pag.TotalPages 1 -}}
+{{- $window := 2 -}}
+{{- $total := $pag.TotalPages -}}
+{{- $current := $pag.PageNumber -}}
+{{- $start := math.Max 1 (sub $current $window) | int -}}
+{{- $end := math.Min $total (add $current $window) | int -}}
+{{- if lt (sub $end $start) (mul $window 2) -}}
+    {{- if eq $start 1 -}}
+        {{- $end = math.Min $total (add $start (mul $window 2)) | int -}}
+    {{- else if eq $end $total -}}
+        {{- $start = math.Max 1 (sub $end (mul $window 2)) | int -}}
+    {{- end -}}
+{{- end -}}
+<nav class="pagination-nav" aria-label="{{ T "pagination" }}">
+    <ul class="pagination">
+        {{- if $pag.HasPrev }}
+        <li class="page-item">
+            <a href="{{ $pag.First.URL }}" class="page-link" aria-label="{{ T "page_first" }}"><span aria-hidden="true">&laquo;&laquo;</span></a>
+        </li>
+        <li class="page-item">
+            <a href="{{ $pag.Prev.URL }}" class="page-link" aria-label="{{ T "page_previous" }}" rel="prev"><span aria-hidden="true">&laquo;</span></a>
+        </li>
+        {{- else }}
+        <li class="page-item disabled" aria-hidden="true">
+            <span class="page-link">&laquo;&laquo;</span>
+        </li>
+        <li class="page-item disabled" aria-hidden="true">
+            <span class="page-link">&laquo;</span>
+        </li>
+        {{- end }}
+
+        {{- range $pag.Pagers }}
+            {{- if and (ge .PageNumber $start) (le .PageNumber $end) }}
+                {{- if eq . $pag }}
+        <li class="page-item active">
+            <a href="{{ .URL }}" class="page-link" aria-current="page" aria-label="{{ T "page_number" .PageNumber }}">{{ .PageNumber }}</a>
+        </li>
+                {{- else }}
+        <li class="page-item">
+            <a href="{{ .URL }}" class="page-link" aria-label="{{ T "page_number" .PageNumber }}">{{ .PageNumber }}</a>
+        </li>
+                {{- end }}
+            {{- end }}
+        {{- end }}
+
+        {{- if $pag.HasNext }}
+        <li class="page-item">
+            <a href="{{ $pag.Next.URL }}" class="page-link" aria-label="{{ T "page_next" }}" rel="next"><span aria-hidden="true">&raquo;</span></a>
+        </li>
+        <li class="page-item">
+            <a href="{{ $pag.Last.URL }}" class="page-link" aria-label="{{ T "page_last" }}"><span aria-hidden="true">&raquo;&raquo;</span></a>
+        </li>
+        {{- else }}
+        <li class="page-item disabled" aria-hidden="true">
+            <span class="page-link">&raquo;</span>
+        </li>
+        <li class="page-item disabled" aria-hidden="true">
+            <span class="page-link">&raquo;&raquo;</span>
+        </li>
+        {{- end }}
+    </ul>
+</nav>
+{{- end -}}
+{{- end -}}

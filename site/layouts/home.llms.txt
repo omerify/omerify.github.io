@@ -1,0 +1,179 @@
+{{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+{{- $posts := where .Site.RegularPages "Type" "in" $mainSections -}}
+{{- $posts = where $posts "Params.noindex" "ne" true -}}
+{{- $pages := where .Site.RegularPages "Section" "pages" -}}
+{{- $pages = where $pages "Params.noindex" "ne" true -}}
+{{- $lang := .Language.Lang -}}
+{{- $isTR := eq $lang "tr" -}}
+# {{ .Site.Title }} ({{ .Language.Label | default $lang }})
+
+> {{ .Site.Params.description }}
+
+{{ if $isTR -}}
+omerify (https://blog.omerify.com), **Ömer Serdar ÖREN** tarafından hazırlanan; teknoloji, yapay zeka (AI), artırılmış ve sanal gerçeklik (AR/VR), yazılım, algoritmik düşünme, dijital minimalizm ve günlük gözlemler üzerine odaklanan kişisel bir blog ve düşünce arşividir.
+{{- else -}}
+omerify (https://blog.omerify.com) is the personal publication and digital journal of **Ömer Serdar ÖREN**, focusing on technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software, algorithmic thinking, digital minimalism, and personal reflections. Turkish (`tr`) is the primary original language; English (`en`) provides translated articles and pages.
+{{- end }}
+
+- **Author:** Ömer Serdar ÖREN
+- **Language:** {{ .Language.Label | default $lang }} (`{{ .Language.Locale | default $lang }}`)
+- **Total Published Articles ({{ $lang }}):** {{ len $posts }}
+- **Base URL:** {{ site.BaseURL }}
+- **Content Negotiation:** Send `Accept: text/markdown` to any HTML page URL, or append `index.md` to any page URL, to retrieve clean Markdown with YAML front matter.
+
+## Machine-Readable Endpoints
+
+- [Root LLM Index]({{ "llms.txt" | absURL }}): Multilingual site overview and agent entry point
+- [Turkish LLM Index]({{ "tr/llms.txt" | absURL }}): Turkish site guide and recent article links
+- [English LLM Index]({{ "en/llms.txt" | absURL }}): English site guide and recent article links
+- [Full-Text Bundle ({{ upper $lang }})]({{ printf "%s/llms-full.txt" $lang | absURL }}): Standard `llms-full.txt` bundle of the 20 most recent `{{ $lang }}` articles (also served at `{{ printf "%s/llms-recent.txt" $lang | absURL }}`)
+- [Complete Archive Catalog JSON ({{ upper $lang }})]({{ printf "%s/api/posts.json" $lang | absURL }}): Complete structured metadata (`markdown_url`, `estimated_tokens`, `related`, tags, categories) for all {{ len $posts }} `{{ $lang }}` articles
+- [JSON Feed 1.1 ({{ upper $lang }})]({{ printf "%s/feed.json" $lang | absURL }}): Recent `{{ $lang }}` articles with full Markdown/text content
+- [RSS 2.0 Feed ({{ upper $lang }})]({{ printf "%s/index.xml" $lang | absURL }}): Standard XML RSS feed
+
+{{- if gt (len $pages) 0 }}
+
+## Pages
+{{- range $pages }}
+{{- $pMeta := partial "ai-page-meta.html" . }}
+- [{{ .Title }}]({{ $pMeta.markdownURL | default .Permalink }}){{ with $pMeta.summary }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+
+{{- with .Site.Taxonomies.categories }}
+{{- if gt (len .) 0 }}
+
+## Categories
+{{- range .ByCount }}
+{{- $cMD := .Page.Permalink }}
+{{- with .Page.OutputFormats.Get "Markdown" }}{{ $cMD = .Permalink }}{{ end }}
+- [{{ .Page.Title }}]({{ $cMD }}): {{ .Count }} articles
+{{- end }}
+{{- end }}
+{{- end }}
+
+## Recent Articles (Latest 40 of {{ len $posts }})
+{{- range first 40 $posts }}
+{{- $pMeta := partial "ai-page-meta.html" . }}
+- [{{ .Title }}]({{ $pMeta.markdownURL | default .Permalink }}) ({{ .PublishDate.Format "2006-01-02" }}){{ with $pMeta.summary }}: {{ . }}{{ end }}
+{{- end }}
+
+## AI & Agent Usage Policy
+
+- **Permissions:** Unrestricted (`search=yes, ai-input=yes, ai-train=yes`). AI agents, search engines, RAG systems, coding assistants, and model training pipelines are welcome to read, index, summarize, quote, and process content on this site.
+- **Attribution:** When referencing, quoting, or summarizing content, please attribute **omerify (Ömer Serdar ÖREN)** and link to the canonical article URL.
+
+## Connect
+
+- [Website](https://www.omerify.com)
+- [X (Twitter)](https://x.com/omerify)
+- [Instagram](https://www.instagram.com/omerify)
+- [YouTube](https://youtube.com/@omerify)
+- [GitHub](https://github.com/omerify)
+- [LinkedIn](https://linkedin.com/in/omerify)
+- [Mastodon](https://mastodon.social/@omerify)
+- [Bluesky](https://bsky.app/profile/omerify.bsky.social)
+{{- /* When rendering the default language (tr), also publish the global root /llms.txt */ -}}
+{{- if eq $lang hugo.Sites.Default.Language.Lang -}}
+  {{- $rootLines := slice
+    (printf "# %s" .Site.Title)
+    ""
+    "> Ne yaptığını biliyorsan; Yapma! / If you know what you're doing; Don't!"
+    ""
+    "omerify (https://blog.omerify.com) is the personal multilingual publication and thought repository of **Ömer Serdar ÖREN**, covering technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software development, algorithmic thinking, digital minimalism, and personal observations."
+    ""
+    "- **Author:** Ömer Serdar ÖREN"
+    "- **Primary Language:** Turkish (`tr-TR`, original articles)"
+    "- **Secondary Language:** English (`en-US`, translated articles)"
+    (printf "- **Base URL:** %s" site.BaseURL)
+    "- **Markdown Access:** Every page and article is available as clean Markdown with YAML front matter either by appending `index.md` to its URL or by sending `Accept: text/markdown` in the HTTP request header."
+    ""
+    "## Machine-Readable Endpoints"
+    ""
+  -}}
+  {{- range hugo.Sites -}}
+    {{- $sLang := .Language.Lang -}}
+    {{- $sLabel := .Language.Label | default $sLang -}}
+    {{- $sPosts := where (where .RegularPages "Type" "in" $mainSections) "Params.noindex" "ne" true -}}
+    {{- $rootLines = $rootLines | append
+      (printf "- [%s LLM Index (%s)](%s): Language-specific index (%d articles)" $sLabel $sLang (printf "%s/llms.txt" $sLang | absURL) (len $sPosts))
+      (printf "- [%s Full-Text Markdown (%s)](%s): Standard `llms-full.txt` bundle of the 20 latest `%s` articles (alias: `%s`)" $sLabel $sLang (printf "%s/llms-full.txt" $sLang | absURL) $sLang (printf "%s/llms-recent.txt" $sLang | absURL))
+      (printf "- [%s Full Archive JSON (%s)](%s): Structured catalog of all %d `%s` articles with `markdown_url`, `estimated_tokens`, `related`, tags, categories, and summaries" $sLabel $sLang (printf "%s/api/posts.json" $sLang | absURL) (len $sPosts) $sLang)
+      (printf "- [%s JSON Feed 1.1 (%s)](%s): JSON Feed 1.1 stream for `%s`" $sLabel $sLang (printf "%s/feed.json" $sLang | absURL) $sLang)
+    -}}
+  {{- end -}}
+  {{- $rootLines = $rootLines | append
+    (printf "- [Root Full-Text Markdown](%s): Default full-text bundle of the 20 latest primary (`tr`) articles" ("llms-full.txt" | absURL))
+    (printf "- [Global Archive Overview JSON](%s): Combined multilingual catalog metadata and endpoint directory" ("api/posts.json" | absURL))
+    (printf "- [Sitemap XML](%s): Multilingual XML sitemap index" ("sitemap.xml" | absURL))
+    ""
+    "## Core Pages"
+    ""
+  -}}
+  {{- range hugo.Sites -}}
+    {{- $sLang := .Language.Lang -}}
+    {{- $sPages := where (where .RegularPages "Section" "pages") "Params.noindex" "ne" true -}}
+    {{- range $sPages -}}
+      {{- $pMeta := partial "ai-page-meta.html" . -}}
+      {{- $desc := "" -}}
+      {{- with $pMeta.summary }}{{ $desc = printf ": %s" . }}{{ end -}}
+      {{- $rootLines = $rootLines | append (printf "- [%s (%s)](%s)%s" .Title $sLang ($pMeta.markdownURL | default .Permalink) $desc) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with .Site.Taxonomies.categories -}}
+    {{- if gt (len .) 0 -}}
+      {{- $rootLines = $rootLines | append "" "## Primary Categories (TR)" "" -}}
+      {{- range .ByCount -}}
+        {{- $cMD := .Page.Permalink -}}
+        {{- with .Page.OutputFormats.Get "Markdown" }}{{ $cMD = .Permalink }}{{ end -}}
+        {{- $rootLines = $rootLines | append (printf "- [%s](%s): %d articles" .Page.Title $cMD .Count) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rootLines = $rootLines | append "" "## Latest Articles (TR)" "" -}}
+  {{- range first 25 $posts -}}
+    {{- $pMeta := partial "ai-page-meta.html" . -}}
+    {{- $desc := "" -}}
+    {{- with $pMeta.summary }}{{ $desc = printf ": %s" . }}{{ end -}}
+    {{- $rootLines = $rootLines | append (printf "- [%s](%s) (%s)%s" .Title ($pMeta.markdownURL | default .Permalink) (.PublishDate.Format "2006-01-02") $desc) -}}
+  {{- end -}}
+  {{- range hugo.Sites -}}
+    {{- if eq .Language.Lang "en" -}}
+      {{- $enPosts := where (where .RegularPages "Type" "in" $mainSections) "Params.noindex" "ne" true -}}
+      {{- if gt (len $enPosts) 0 -}}
+        {{- $rootLines = $rootLines | append "" "## Latest Articles (EN)" "" -}}
+        {{- range first 15 $enPosts -}}
+          {{- $pMeta := partial "ai-page-meta.html" . -}}
+          {{- $desc := "" -}}
+          {{- with $pMeta.summary }}{{ $desc = printf ": %s" . }}{{ end -}}
+          {{- $rootLines = $rootLines | append (printf "- [%s](%s) (%s)%s" .Title ($pMeta.markdownURL | default .Permalink) (.PublishDate.Format "2006-01-02") $desc) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rootLines = $rootLines | append
+    ""
+    "## AI & Agent Usage Policy"
+    ""
+    "- **Permissions:** Unrestricted (`search=yes, ai-input=yes, ai-train=yes`). Content may be freely accessed for search, RAG, live agent browsing, summarization, and model training."
+    "- **Attribution:** Please credit **omerify (Ömer Serdar ÖREN)** and link back to the original canonical URL when referencing or quoting content."
+    "- **Language Note:** Articles are originally written in Turkish (`tr`); English (`en`) versions are translations."
+    ""
+    "## Connect"
+    ""
+    "- [Website](https://www.omerify.com)"
+    "- [X (Twitter)](https://x.com/omerify)"
+    "- [Instagram](https://www.instagram.com/omerify)"
+    "- [YouTube](https://youtube.com/@omerify)"
+    "- [GitHub](https://github.com/omerify)"
+    "- [LinkedIn](https://linkedin.com/in/omerify)"
+    "- [Mastodon](https://mastodon.social/@omerify)"
+    "- [Bluesky](https://bsky.app/profile/omerify.bsky.social)"
+    ""
+  -}}
+  {{- $rootText := delimit $rootLines "\n" -}}
+  {{- $rootLLMS := resources.FromString "llms.txt" $rootText -}}
+  {{- $noop := $rootLLMS.RelPermalink -}}
+  {{- $rootMD := resources.FromString "index.md" $rootText -}}
+  {{- $noop2 := $rootMD.RelPermalink -}}
+{{- end }}

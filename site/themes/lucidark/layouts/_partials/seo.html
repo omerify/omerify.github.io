@@ -1,0 +1,148 @@
+{{- /* Canonical URL, hreflang alternates, feed discovery, Open Graph, and Twitter/X cards.
+       Expects context dict from head.html. */ -}}
+{{- $page := .page -}}
+{{- $isArticle := .isArticle -}}
+{{- $pageUrl := .pageUrl -}}
+{{- $pageNumber := .pageNumber -}}
+{{- $socialTitle := .socialTitle -}}
+{{- $metaDescription := .metaDescription -}}
+{{- $ogImage := .ogImage -}}
+{{- $ogWidth := .ogWidth -}}
+{{- $ogHeight := .ogHeight -}}
+{{- $hasPageImage := .hasPageImage -}}
+
+    <!-- Canonical URL, language alternates and feeds -->
+    {{- if ne $page.Kind "404" }}
+    <link rel="canonical" href="{{ $pageUrl }}">
+    {{- if eq $pageNumber 1 }}
+        {{- if $page.IsTranslated }}
+            {{- range $page.AllTranslations }}
+    <link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
+            {{- end }}
+            {{- $defaultLang := hugo.Sites.Default.Language.Lang }}
+            {{- $xDefault := index $page.AllTranslations 0 }}
+            {{- range $page.AllTranslations }}
+                {{- if eq .Language.Lang $defaultLang }}{{ $xDefault = . }}{{ end }}
+            {{- end }}
+    <link rel="alternate" hreflang="x-default" href="{{ $xDefault.Permalink }}">
+        {{- else }}
+    <link rel="alternate" hreflang="{{ $page.Site.Language.Locale | default $page.Site.Language.Lang }}" href="{{ $page.Permalink }}">
+        {{- end }}
+    {{- end }}
+    {{- $altFormats := $page.AlternativeOutputFormats }}
+    {{- if not $altFormats }}
+        {{- range $page.Site.Home.AlternativeOutputFormats }}
+            {{- if in (slice "application/rss+xml" "application/atom+xml" "application/feed+json") .MediaType.Type }}
+                {{- $altFormats = $altFormats | append . }}
+            {{- end }}
+        {{- end }}
+    {{- end }}
+    {{- range $altFormats }}
+    <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $page.Site.Title }}">
+    {{- end }}
+    {{- end }}
+
+    {{- $authors := $page.GetTerms "authors" -}}
+    {{- $fallbackAuthorName := "" -}}
+    {{- $fallbackAuthorURL := "" -}}
+    {{- with $page.Site.Params.author -}}
+        {{- if reflect.IsMap . -}}
+            {{- $fallbackAuthorName = .name | default "" -}}
+            {{- $fallbackAuthorURL = .url | default "" -}}
+        {{- else -}}
+            {{- $fallbackAuthorName = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $isArticle }}
+        {{- $authorNames := slice -}}
+        {{- range $authors }}{{ $authorNames = $authorNames | append .Title }}{{ end -}}
+        {{- if and (eq (len $authorNames) 0) $fallbackAuthorName -}}
+            {{- $authorNames = slice $fallbackAuthorName -}}
+        {{- end -}}
+        {{- if gt (len $authorNames) 0 }}
+    <meta name="author" content="{{ delimit $authorNames ", " }}">
+        {{- end }}
+    {{- end }}
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ $socialTitle }}">
+    <meta property="og:site_name" content="{{ $page.Site.Title }}">
+    {{- with $metaDescription }}
+    <meta property="og:description" content="{{ . }}">
+    {{- end }}
+    {{- if ne $page.Kind "404" }}
+    <meta property="og:url" content="{{ $pageUrl }}">
+    {{- end }}
+    <meta property="og:type" content="{{ if $isArticle }}article{{ else }}website{{ end }}">
+    {{- if ne $ogImage "" }}
+    <meta property="og:image" content="{{ $ogImage }}">
+    {{- if and $ogWidth $ogHeight }}
+    <meta property="og:image:width" content="{{ $ogWidth }}">
+    <meta property="og:image:height" content="{{ $ogHeight }}">
+    {{- end }}
+    {{- end }}
+    <meta property="og:locale" content="{{ replace ($page.Site.Language.Locale | default $page.Site.Language.Lang) "-" "_" }}">
+    {{- range $page.AllTranslations }}
+        {{- if ne .Language.Lang $page.Language.Lang }}
+    <meta property="og:locale:alternate" content="{{ replace (.Language.Locale | default .Language.Lang) "-" "_" }}">
+        {{- end }}
+    {{- end }}
+    {{- if $isArticle }}
+        {{- if not $page.PublishDate.IsZero }}
+    <meta property="article:published_time" content="{{ $page.PublishDate.Format "2006-01-02T15:04:05-07:00" }}">
+        {{- end }}
+        {{- if not $page.Lastmod.IsZero }}
+    <meta property="article:modified_time" content="{{ $page.Lastmod.Format "2006-01-02T15:04:05-07:00" }}">
+        {{- end }}
+        {{- if $authors }}
+            {{- range $authors }}
+    <meta property="article:author" content="{{ .Permalink }}">
+            {{- end }}
+        {{- else if $fallbackAuthorURL }}
+    <meta property="article:author" content="{{ $fallbackAuthorURL }}">
+        {{- else if $fallbackAuthorName }}
+    <meta property="article:author" content="{{ $fallbackAuthorName }}">
+        {{- end }}
+        {{- range $page.GetTerms "tags" }}
+    <meta property="article:tag" content="{{ if .File }}{{ .Title }}{{ else }}{{ .Data.Term }}{{ end }}">
+        {{- end }}
+    {{- end }}
+
+    <!-- Twitter / X cards -->
+    {{- /* Use summary_large_image only for landscape images so square/portrait icons are not horizontally cropped. */ -}}
+    {{- $twitterCard := "summary" -}}
+    {{- if ne $ogImage "" -}}
+        {{- if and (gt $ogWidth 0) (gt $ogHeight 0) -}}
+            {{- if gt $ogWidth $ogHeight }}{{ $twitterCard = "summary_large_image" }}{{ end -}}
+        {{- else if $hasPageImage -}}
+            {{- $twitterCard = "summary_large_image" -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $twitterSite := "" -}}
+    {{- if isset $page.Site.Params "twittersite" -}}
+        {{- with $page.Site.Params.twitterSite -}}
+            {{- $cleanHandle := strings.TrimPrefix "@" (strings.TrimSpace (string .)) -}}
+            {{- if $cleanHandle }}{{ $twitterSite = printf "@%s" $cleanHandle }}{{ end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- range $page.Site.Params.socialIcons -}}
+            {{- if and (not $twitterSite) (in (slice "x" "twitter") (lower .name)) -}}
+                {{- $u := urls.Parse .url -}}
+                {{- $seg := strings.Trim $u.Path "/" -}}
+                {{- if and $seg (not (strings.Contains $seg "/")) -}}
+                    {{- $twitterSite = printf "@%s" (strings.TrimPrefix "@" $seg) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end }}
+    <meta name="twitter:card" content="{{ $twitterCard }}">
+    {{- with $twitterSite }}
+    <meta name="twitter:site" content="{{ . }}">
+    {{- end }}
+    <meta name="twitter:title" content="{{ $socialTitle }}">
+    {{- with $metaDescription }}
+    <meta name="twitter:description" content="{{ . }}">
+    {{- end }}
+    {{- if ne $ogImage "" }}
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    {{- end }}

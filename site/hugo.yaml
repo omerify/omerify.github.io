@@ -1,0 +1,285 @@
+baseURL: 'https://blog.omerify.com/'
+title: 'omerify'
+theme: 'lucidark'
+enableRobotsTXT: true
+# Keep backup .mp4 files inside post folders without publishing them to public/
+ignoreFiles:
+  - '\.mp4$'
+defaultContentLanguage: 'tr'
+defaultContentLanguageInSubdir: true
+pagination:
+  pagerSize: 10
+
+services:
+  rss:
+    limit: 30
+
+# ==============================================================================
+# AI AJANLARI VE MAKİNE-OKUNUR ÇIKTILAR BAŞLANGIÇ (omerify Özel Katmanı)
+# Not: Bu blok tamamen site/layouts/ altındaki şablonlarla çalışır;
+#      Lucidark temasının varsayılan ayarlarından bağımsızdır.
+# ==============================================================================
+
+outputFormats:
+  Markdown:                      # Her sayfa/yazı için saf Markdown çıktısı (.../index.md)
+    mediaType: text/markdown
+    baseName: index
+    isPlainText: true
+    rel: alternate
+  JSONFeed:                      # JSON Feed 1.1 akışı (/tr/feed.json, /en/feed.json)
+    mediaType: application/json
+    baseName: feed
+    isPlainText: true
+    notAlternative: true
+  LLMS:                          # Dinamik llms.txt rehberi (/llms.txt, /tr/llms.txt, /en/llms.txt)
+    mediaType: text/plain
+    baseName: llms
+    isPlainText: true
+    notAlternative: true
+  LLMSRecent:                    # Son 20 yazının tam metin Markdown derlemesi (/llms-recent.txt)
+    mediaType: text/plain
+    baseName: llms-recent
+    isPlainText: true
+    notAlternative: true
+  PostsIndex:                    # Tam arşiv JSON kataloğu (/api/posts.json, /tr/api/posts.json)
+    mediaType: application/json
+    path: api
+    baseName: posts
+    isPlainText: true
+    notAlternative: true
+
+outputs:
+  home:
+    - HTML                       # Varsayılan Hugo çıktısı
+    - RSS                        # Varsayılan Hugo çıktısı
+    - JSONFeed                   # [AI]
+    - Markdown                   # [AI]
+    - LLMS                       # [AI]
+    - LLMSRecent                 # [AI]
+    - PostsIndex                 # [AI]
+  section:
+    - HTML                       # Varsayılan Hugo çıktısı
+    - RSS                        # Varsayılan Hugo çıktısı
+    - JSONFeed                   # [AI]
+    - Markdown                   # [AI]
+  taxonomy:
+    - HTML                       # Varsayılan Hugo çıktısı
+    - RSS                        # Varsayılan Hugo çıktısı
+    - Markdown                   # [AI]
+  term:
+    - HTML                       # Varsayılan Hugo çıktısı
+    - RSS                        # Varsayılan Hugo çıktısı
+    - JSONFeed                   # [AI]
+    - Markdown                   # [AI]
+  page:
+    - HTML                       # Varsayılan Hugo çıktısı
+    - Markdown                   # [AI]
+
+# Tekil etiket (term) sayfaları için optimizasyon:
+#   - /tags/** altındaki tekil etiket sayfalarında yalnızca HTML üretilir,
+#     sitemap.xml dışı bırakılır ve <meta name="robots" content="noindex, follow"> eklenir.
+#   - categories, authors ve /tags/ ana dizin sayfası bundan etkilenmez.
+# Geri alma: Bu cascade bloğu silinip (veya yorum satırına alınıp) site yeniden derlendiğinde
+#   tüm davranış eski hâline döner (etiket sayfaları tekrar sitemap.xml'e girer, noindex kalkar
+#   ve outputs.term altındaki RSS, JSONFeed ve Markdown çıktıları yeniden üretilir).
+cascade:
+  - target:
+      path: '/tags/**'
+      kind: term
+    outputs:
+      - HTML
+    sitemap:
+      disable: true
+    params:
+      noindex: true
+
+# ==============================================================================
+# AI AJANLARI VE MAKİNE-OKUNUR ÇIKTILAR BİTİŞ
+# ==============================================================================
+
+markup:
+  goldmark:
+    parser:
+      wrapStandAloneImageWithinParagraph: false
+    renderer:
+      unsafe: false
+  highlight:
+    noClasses: false   # lucidark styles the Chroma classes (light and dark)
+
+taxonomies:
+  category: categories
+  tag: tags
+  author: authors
+
+privacy:
+  x:
+    enableDNT: true
+    simple: true
+  instagram:
+    simple: true
+
+minify:
+  disableXML: true
+  minifyOutput: true
+
+# Related posts: Hugo's defaults index `keywords` and `date`, which posts here don't use,
+# so nothing ever matched. Match on tags (and categories) instead.
+related:
+  includeNewer: true   # also suggest newer posts, not only older ones
+  threshold: 50
+  toLower: true
+  indices:
+    - name: tags
+      weight: 100
+    - name: categories
+      weight: 60
+    - name: date
+      weight: 10
+
+search:
+  enable: true
+  fragments: true
+  includes:
+    - kind: page
+  fields:
+    title: 5
+    headings: 3
+    params.tags: 3
+    keywords: 3
+    params.categories: 2
+    description: 2
+    summary: 2
+    content: 1
+
+permalinks:
+  pages: /:slug/
+  posts: /:year/:month/:day/:slug/   # Posts in the 'posts' folder appear directly after the root directory
+  # Alternatively, if you want to include the date:
+  # posts: /:year/:month/:day/:title/
+
+params:
+  description: "Ne yaptığını biliyorsan; Yapma!"   # Home page meta description
+  author: "Ömer Serdar ÖREN"   # Fallback author for posts without an 'authors' term (string, or a map with 'name')
+  startYear: 2008              # Footer shows "2008–<current year>"
+  images: ["img/avatar-icon.png"]   # Default social sharing image for pages without their own image (resolved from assets/)
+  twitterSite: "@omerify"      # X / Twitter @handle for twitter:site meta tag
+  DateFormat: "2006-01-02"     # Go date layout; month and day names follow the page language
+  # DateFormat: "2 January 2006"   # e.g. "28 Mayıs 2026" / "28 May 2026"
+  # DateFormat: ":date_long"       # Hugo's localized long date format
+
+  # Branding
+  logo: "img/omerify-logo.png"
+  favicon: "omer/logo/favicon.ico"
+  apple_touch_icon: "omer/logo/apple-touch-icon.png"
+
+  # Lists and posts
+  summaryLength: 150           # Max characters of the summary in post lists (front matter 'description' is preferred)
+  ShowCategories: true         # Show the category in post lists and post headers
+  ShowCopyLink: true           # Show the copy-page-link box in the share section under posts
+  showtoc: true                # Master switch for the table of contents; each post opts in with 'toc: true'
+  privacyPage: "/pages/privacy" # Linked from the notice under click-to-load YouTube/Vimeo embeds (remove to hide the link)
+
+  # Basic behavior
+  # mainSections: ["posts"]    # Sections listed on the home page and in the RSS feed
+  defaultTheme: "auto"       # "auto" (follows the visitor's OS setting), "light" or "dark"
+  noindex: false              # Asks search engines not to index the whole site (adds a robots noindex meta tag);
+  #                            # a single page can do the same with 'noindex: true' in its front matter
+
+  # Footer links. The RSS link is added automatically, no entry needed.
+  socialIcons:
+    - name: X
+      url: "https://x.com/omerify"
+    - name: Instagram
+      url: "https://www.instagram.com/omerify"
+    - name: YouTube
+      url: "https://www.youtube.com/@omerify"
+
+languages:
+  tr:
+    label: 'Türkçe'
+    locale: 'tr-TR'
+    #contentDir: "content/tr"
+    weight: 1
+    menu:
+      main:
+        - identifier: sayfalar
+          name: Sayfalar
+          url: "#"
+          weight: 1
+        - identifier: hakkinda
+          name: Hakkında
+          pageRef: /pages/about
+          parent: sayfalar
+          weight: 10
+        - identifier: iletisim
+          name: İletişim
+          pageRef: /pages/contact
+          parent: sayfalar
+          weight: 15
+        - identifier: gizlilik
+          name: Gizlilik
+          pageRef: /pages/privacy
+          parent: sayfalar
+          weight: 20
+#        - identifier: mobilkanal
+#          name: Mobilkanal
+#          pageRef: /pages/mobilkanal
+#          parent: sayfalar
+#          weight: 25
+        - identifier: categories
+          name: Kategoriler
+          pageRef: /categories
+          weight: 25
+        - identifier: tags
+          name: Etiketler
+          pageRef: /tags
+          weight: 30
+#        - identifier: omerify.com
+#          name: omerify.com
+#          url: https://www.omerify.com
+#          weight: 30
+  en:
+    label: 'English'
+    locale: 'en-US'
+    #contentDir: "content/en"
+    weight: 2
+    params:
+      description: "If you know what you're doing; Don't!"
+    menu:
+      main:
+        - identifier: pages
+          name: Pages
+          url: "#"
+          weight: 1
+        - identifier: about
+          name: About
+          pageRef: /pages/about
+          parent: pages
+          weight: 10
+        - identifier: contact
+          name: Contact
+          pageRef: /pages/contact
+          parent: pages
+          weight: 15
+        - identifier: privacy
+          name: Privacy
+          pageRef: /pages/privacy
+          parent: pages
+          weight: 20
+#        - identifier: mobilechannel
+#          name: MobileChannel
+#          pageRef: /pages/mobilkanal
+#          parent: pages
+#          weight: 25
+        - identifier: categories
+          name: Categories
+          pageRef: /categories
+          weight: 25
+        - identifier: tags
+          name: Tags
+          pageRef: /tags
+          weight: 30
+#        - identifier: omerify.com
+#          name: omerify.com
+#          url: https://www.omerify.com
+#          weight: 30

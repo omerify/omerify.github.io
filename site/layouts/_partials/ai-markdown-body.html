@@ -1,0 +1,120 @@
+{{- /* Converts a Page's .RawContent into clean, self-contained Markdown for AI agents:
+       - Strips <!--more--> markers
+       - Replaces Hugo shortcodes (youtube, vimeo, audio, video, instagram, x) with clean Markdown links
+       - Resolves page-bundle relative asset URLs and site root-relative URLs to absolute URLs */ -}}
+{{- $page := . -}}
+{{- $body := $page.RawContent | replaceRE `\r\n` "\n" | replaceRE `<!--\s*more\s*-->` "" -}}
+{{- $baseParsed := urls.Parse site.BaseURL -}}
+{{- $origin := strings.TrimSuffix "/" site.BaseURL -}}
+{{- if and $baseParsed.Scheme $baseParsed.Host -}}
+  {{- $origin = printf "%s://%s" $baseParsed.Scheme $baseParsed.Host -}}
+{{- end -}}
+
+{{- /* Convert shortcodes to clean Markdown links */ -}}
+{{- range findRE `\{\{[<%]\s*(?:youtube|vimeo|audio|video|instagram|x)\b[\s\S]*?[>%]\}\}` $body -}}
+  {{- $sc := . -}}
+  {{- $inner := $sc | replaceRE `^\{\{[<%]\s*` "" | replaceRE `\s*[>%]\}\}$` "" | strings.TrimSpace -}}
+  {{- $parts := split $inner " " -}}
+  {{- $name := index $parts 0 | lower -}}
+  {{- $replacement := $sc -}}
+
+  {{- if eq $name "youtube" -}}
+    {{- $id := "" -}}
+    {{- $title := "YouTube Video" -}}
+    {{- $start := "" -}}
+    {{- with findRESubmatch `\bid="([^"]+)"` $inner 1 }}{{ $id = index (index . 0) 1 }}{{ end -}}
+    {{- with findRESubmatch `\btitle="([^"]+)"` $inner 1 }}{{ $title = printf "YouTube: %s" (index (index . 0) 1) }}{{ end -}}
+    {{- with findRESubmatch `\bstart="([^"]+)"` $inner 1 }}{{ $start = index (index . 0) 1 }}{{ end -}}
+    {{- if not $id -}}
+      {{- $arg := strings.TrimSpace (strings.TrimPrefix "youtube" $inner) | strings.Trim `"' ` -}}
+      {{- $id = index (split $arg " ") 0 -}}
+    {{- end -}}
+    {{- if $id -}}
+      {{- $href := printf "https://www.youtube.com/watch?v=%s" $id -}}
+      {{- if $start }}{{ $href = printf "%s&t=%s" $href $start }}{{ end -}}
+      {{- $replacement = printf "[%s](%s)" $title $href -}}
+    {{- end -}}
+
+  {{- else if eq $name "vimeo" -}}
+    {{- $id := "" -}}
+    {{- $title := "Vimeo Video" -}}
+    {{- with findRESubmatch `\bid="([^"]+)"` $inner 1 }}{{ $id = index (index . 0) 1 }}{{ end -}}
+    {{- with findRESubmatch `\btitle="([^"]+)"` $inner 1 }}{{ $title = printf "Vimeo: %s" (index (index . 0) 1) }}{{ end -}}
+    {{- if not $id -}}
+      {{- $arg := strings.TrimSpace (strings.TrimPrefix "vimeo" $inner) | strings.Trim `"' ` -}}
+      {{- $id = index (split $arg " ") 0 -}}
+    {{- end -}}
+    {{- if $id -}}
+      {{- $replacement = printf "[%s](https://vimeo.com/%s)" $title $id -}}
+    {{- end -}}
+
+  {{- else if eq $name "instagram" -}}
+    {{- $arg := strings.TrimSpace (strings.TrimPrefix "instagram" $inner) | strings.Trim `"' ` -}}
+    {{- $id := index (split $arg " ") 0 -}}
+    {{- if $id -}}
+      {{- $replacement = printf "[Instagram Post](https://www.instagram.com/p/%s/)" $id -}}
+    {{- end -}}
+
+  {{- else if eq $name "x" -}}
+    {{- $user := "" -}}
+    {{- $id := "" -}}
+    {{- with findRESubmatch `\buser="([^"]+)"` $inner 1 }}{{ $user = index (index . 0) 1 }}{{ end -}}
+    {{- with findRESubmatch `\bid="([^"]+)"` $inner 1 }}{{ $id = index (index . 0) 1 }}{{ end -}}
+    {{- if and $user $id -}}
+      {{- $replacement = printf "[X Post (@%s)](https://x.com/%s/status/%s)" $user $user $id -}}
+    {{- end -}}
+
+  {{- else if or (eq $name "audio") (eq $name "video") -}}
+    {{- $src := "" -}}
+    {{- $label := cond (eq $name "audio") "Audio" "Video" -}}
+    {{- $title := "" -}}
+    {{- with findRESubmatch `\bsrc="([^"]+)"` $inner 1 }}{{ $src = index (index . 0) 1 }}{{ end -}}
+    {{- with findRESubmatch `\btitle="([^"]+)"` $inner 1 }}{{ $title = index (index . 0) 1 }}{{ end -}}
+    {{- if not $title -}}
+      {{- with findRESubmatch `\bcaption="([^"]+)"` $inner 1 }}{{ $title = index (index . 0) 1 }}{{ end -}}
+    {{- end -}}
+    {{- if not $src -}}
+      {{- $arg := strings.TrimSpace (strings.TrimPrefix $name $inner) | strings.Trim `"' ` -}}
+      {{- $src = index (split $arg " ") 0 -}}
+    {{- end -}}
+    {{- if $src -}}
+      {{- $url := "" -}}
+      {{- with ($page.Resources.Get $src | default ($page.Resources.GetMatch $src)) -}}
+        {{- $url = .Permalink -}}
+      {{- else -}}
+        {{- with resources.Get $src -}}
+          {{- $url = .Permalink -}}
+        {{- else -}}
+          {{- if or (hasPrefix $src "http://") (hasPrefix $src "https://") -}}
+            {{- $url = $src -}}
+          {{- else if hasPrefix $src "//" -}}
+            {{- $url = printf "https:%s" $src -}}
+          {{- else if hasPrefix $src "/" -}}
+            {{- $url = printf "%s%s" $origin $src -}}
+          {{- else -}}
+            {{- $url = printf "%s%s" $page.Permalink $src -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $linkText := cond (ne $title "") (printf "%s: %s" $label $title) $label -}}
+      {{- $replacement = printf "[%s](%s)" $linkText $url -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $body = replace $body $sc $replacement -}}
+{{- end -}}
+
+{{- /* Resolve page-bundle relative resources in Markdown links/images */ -}}
+{{- range $page.Resources -}}
+  {{- $name := .Name -}}
+  {{- $perm := .Permalink -}}
+  {{- $body = replace $body (printf "](%s)" $name) (printf "](%s)" $perm) -}}
+  {{- $body = replace $body (printf "](./%s)" $name) (printf "](%s)" $perm) -}}
+  {{- $body = replace $body (printf "](%s " $name) (printf "](%s " $perm) -}}
+  {{- $body = replace $body (printf "](./%s " $name) (printf "](%s " $perm) -}}
+{{- end -}}
+
+{{- /* Resolve root-relative Markdown links/images to absolute URLs */ -}}
+{{- $body = $body | replaceRE `\]\(/([^/\s\)][^)\s]*)` (printf "](%s/${1}" $origin) -}}
+{{- $body = $body | replaceRE `\]\(/([\)\s])` (printf "](%s/${1}" $origin) -}}
+{{- return (strings.TrimSpace $body) -}}

@@ -1,0 +1,52 @@
+{{- /* Resolves a page's own primary image (front matter `images[0]` or first page-bundle image).
+       Returns a dict with:
+         res     Hugo image Resource (or "")
+         relURL  site-relative or external URL when resolved from static/ or http(s) (or "")
+         absURL  absolute URL when resolved from static/ or http(s) (or "")
+       Safe to cache per page: {{ partialCached "resolve-image.html" . .Path .RelPermalink .Language.Lang }} */ -}}
+{{- $res := "" -}}
+{{- $relURL := "" -}}
+{{- $absURL := "" -}}
+{{- $rawImg := "" -}}
+{{- with .Params.images -}}
+  {{- if reflect.IsSlice . -}}
+    {{- if gt (len .) 0 }}{{ $rawImg = index . 0 }}{{ end -}}
+  {{- else -}}
+    {{- $rawImg = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if $rawImg -}}
+  {{- $found := .Resources.Get $rawImg -}}
+  {{- if not $found }}{{ $found = .Resources.GetMatch $rawImg }}{{ end -}}
+  {{- if not $found }}{{ $found = resources.Get $rawImg }}{{ end -}}
+  {{- if not $found }}{{ $found = resources.Get (strings.TrimPrefix "/" $rawImg) }}{{ end -}}
+  {{- if $found -}}
+    {{- $res = $found -}}
+  {{- else if or (hasPrefix $rawImg "http://") (hasPrefix $rawImg "https://") -}}
+    {{- $relURL = $rawImg -}}
+    {{- $absURL = $rawImg -}}
+  {{- else -}}
+    {{- $clean := path.Clean (strings.TrimPrefix "/" $rawImg) -}}
+    {{- $exists := false -}}
+    {{- if and $clean (ne $clean ".") (not (strings.HasPrefix $clean "..")) -}}
+      {{- $exists = fileExists (printf "static/%s" $clean) -}}
+      {{- if and (not $exists) (fileExists "themes") -}}
+        {{- range readDir "themes" -}}
+          {{- if and .IsDir (fileExists (printf "themes/%s/static/%s" .Name $clean)) }}{{ $exists = true }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $exists -}}
+      {{- $trimmed := strings.TrimPrefix "/" $rawImg -}}
+      {{- $relURL = $trimmed | relURL -}}
+      {{- $absURL = $trimmed | absURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $res) (not $absURL) -}}
+  {{- $images := .Resources.ByType "image" -}}
+  {{- if gt (len $images) 0 -}}
+    {{- $res = index $images 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "res" $res "relURL" $relURL "absURL" $absURL -}}

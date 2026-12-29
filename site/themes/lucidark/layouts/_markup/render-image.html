@@ -1,0 +1,95 @@
+{{- /* Bundle images: resized to responsive WebP widths (up to 1700px), with srcset/sizes and width/height to avoid layout shift.
+       SVG and other non-processable resources are used as-is. Animated-capable GIFs are also used as-is because
+       converting them to WebP would drop the animation.
+       The first image near the top of a page is loaded eagerly (likely LCP candidate); below-the-fold and subsequent images are lazy-loaded.
+       Alt text uses .PlainText (or resource params.alt) so markup never ends up inside the attribute,
+       leaving alt="" when intentionally omitted for decorative or captioned images.
+       When a standalone block image has a Markdown title (![alt](img.jpg "Caption")), it is rendered as a
+       <figure> with <figcaption> (supporting inline Markdown such as links); inline images keep title="...". */ -}}
+{{- $img := .Page.Resources.Get .Destination -}}
+{{- if and (not $img) .Destination -}}
+  {{- $img = .Page.Resources.GetMatch .Destination -}}
+{{- end -}}
+{{- if and (not $img) .Destination -}}
+  {{- $img = resources.Get .Destination -}}
+{{- end -}}
+{{- $leadImage := and (eq .Ordinal 0) (ne .Destination "") (strings.Contains (substr .Page.RawContent 0 1200) .Destination) -}}
+{{- $loading := cond $leadImage `loading="eager" fetchpriority="high"` `loading="lazy"` | safeHTMLAttr -}}
+{{- $alt := .PlainText -}}
+{{- if and (not $alt) $img -}}
+  {{- with $img.Params.alt }}{{ $alt = . }}{{ end -}}
+{{- end -}}
+{{- $isFigure := and .IsBlock (ne .Title "") -}}
+{{- $out := "" -}}
+{{- $srcsetParts := slice -}}
+{{- if and $img (reflect.IsImageResourceProcessable $img) (ne $img.MediaType.SubType "gif") -}}
+  {{- $origW := 0 -}}
+  {{- with try $img.Width -}}
+    {{- with .Err -}}
+      {{- warnf "render-image: could not read width for %q (%s)" $.Destination . -}}
+    {{- else with .Value -}}
+      {{- $origW = . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt $origW 0 -}}
+    {{- $maxW := math.Min $origW 1700 | int -}}
+    {{- $widths := slice -}}
+    {{- range (slice 480 900) -}}
+      {{- if lt (add . 200) $maxW -}}
+        {{- $widths = $widths | append . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $widths = $widths | append $maxW -}}
+    {{- range $widths -}}
+      {{- with try ($img.Resize (printf "%dx webp q80" .)) -}}
+        {{- with .Err -}}
+          {{- warnf "render-image: could not process image %q (%s)" $.Destination . -}}
+        {{- else with .Value -}}
+          {{- $srcsetParts = $srcsetParts | append (printf "%s %dw" .RelPermalink .Width) -}}
+          {{- $out = . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $out -}}
+  {{- if $isFigure }}<figure>{{ end -}}
+  <img src="{{ $out.RelPermalink }}"{{ if gt (len $srcsetParts) 1 }} srcset="{{ delimit $srcsetParts ", " }}" sizes="(max-width: 46rem) calc(100vw - 2.5rem), 43.5rem"{{ end }} width="{{ $out.Width }}" height="{{ $out.Height }}" alt="{{ $alt }}" {{ if and (not $isFigure) .Title }}title="{{ .Title }}" {{ end }}{{ $loading }} decoding="async">
+  {{- if $isFigure }}<figcaption>{{ .Page.RenderString (dict "display" "inline") .Title }}</figcaption></figure>{{ end -}}
+{{- else if $img -}}
+  {{- $w := 0 -}}
+  {{- $h := 0 -}}
+  {{- if reflect.IsImageResourceWithMeta $img -}}
+    {{- with try $img.Width }}{{ with .Value }}{{ $w = . }}{{ end }}{{ end -}}
+    {{- with try $img.Height }}{{ with .Value }}{{ $h = . }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- if $isFigure }}<figure>{{ end -}}
+  <img src="{{ $img.RelPermalink }}" {{ if and $w $h }}width="{{ $w }}" height="{{ $h }}" {{ end }}alt="{{ $alt }}" {{ if and (not $isFigure) .Title }}title="{{ .Title }}" {{ end }}{{ $loading }} decoding="async">
+  {{- if $isFigure }}<figcaption>{{ .Page.RenderString (dict "display" "inline") .Title }}</figcaption></figure>{{ end -}}
+{{- else if .Destination -}}
+  {{- $u := urls.Parse .Destination -}}
+  {{- $src := .Destination -}}
+  {{- if and $u.Scheme (not (in (slice "http" "https") $u.Scheme)) -}}
+    {{- $src = "" -}}
+  {{- else if and (not $u.Scheme) (not $u.Host) (not (strings.HasPrefix $src "//")) -}}
+    {{- $staticPath := path.Clean (strings.TrimPrefix "/" $u.Path) -}}
+    {{- $exists := false -}}
+    {{- if and $staticPath (ne $staticPath ".") (not (strings.HasPrefix $staticPath "..")) -}}
+      {{- $exists = fileExists (printf "static/%s" $staticPath) -}}
+      {{- if and (not $exists) (fileExists "themes") -}}
+        {{- range readDir "themes" -}}
+          {{- if and .IsDir (fileExists (printf "themes/%s/static/%s" .Name $staticPath)) }}{{ $exists = true }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $exists -}}
+      {{- warnf "render-image: image %q not found on %s" .Destination .Page.RelPermalink -}}
+    {{- end -}}
+    {{- $src = strings.TrimPrefix "/" $src | relURL -}}
+  {{- end -}}
+  {{- if $src -}}
+  {{- if $isFigure }}<figure>{{ end -}}
+  <img src="{{ $src }}" alt="{{ $alt }}" {{ if and (not $isFigure) .Title }}title="{{ .Title }}" {{ end }}{{ $loading }} decoding="async">
+  {{- if $isFigure }}<figcaption>{{ .Page.RenderString (dict "display" "inline") .Title }}</figcaption></figure>{{ end -}}
+  {{- end -}}
+{{- end -}}

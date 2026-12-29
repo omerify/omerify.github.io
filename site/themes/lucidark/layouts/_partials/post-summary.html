@@ -1,0 +1,62 @@
+{{- $resolved := partialCached "resolve-image.html" . .Path .RelPermalink .Language.Lang -}}
+{{- $res := $resolved.res -}}
+{{- $thumbImg := $resolved.relURL -}}
+{{- $thumbWidth := 0 -}}
+{{- $thumbHeight := 0 -}}
+{{- if $res -}}
+    {{- if and (reflect.IsImageResourceProcessable $res) (ne $res.MediaType.SubType "gif") -}}
+        {{- with try ($res.Fill "280x280 webp q80") -}}
+            {{- with .Err -}}
+                {{- warnf "post-summary: could not process image %q (%s)" $res.Name . -}}
+            {{- else with .Value -}}
+                {{- $thumbImg = .RelPermalink -}}
+                {{- $thumbWidth = .Width -}}
+                {{- $thumbHeight = .Height -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $thumbImg = $res.RelPermalink -}}
+        {{- if reflect.IsImageResourceWithMeta $res -}}
+            {{- with try $res.Width }}{{ with .Value }}{{ $thumbWidth = . }}{{ end }}{{ end -}}
+            {{- with try $res.Height }}{{ with .Value }}{{ $thumbHeight = . }}{{ end }}{{ end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+<article class="post-summary{{ if $thumbImg }} has-thumbnail{{ end }}">
+    <div class="post-summary-body">
+        <div class="post-summary-content">
+            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            <div class="post-meta-wrapper">
+                {{ if eq .Kind "term" }}
+                    <span class="post-meta">{{ T "posts_count" (len .Pages) }}</span>
+                {{ else }}
+                    {{ if not .Date.IsZero }}
+                        <span class="post-meta meta-date">{{ partialCached "icon.html" "calendar" "calendar" }}{{ partial "date.html" . }}</span>
+                    {{ end }}
+                    {{ if ne .Site.Params.ShowCategories false }}
+                        {{ $categories := .GetTerms "categories" }}
+                        {{ if $categories }}
+                            <span class="post-meta meta-categories">{{ partialCached "icon.html" "folder" "folder" }}<span>
+                            {{ range $index, $cat := $categories }}
+                                {{ if gt $index 0 }}, {{ end }}
+                                <a href="{{ $cat.RelPermalink }}">{{ $cat.LinkTitle }}</a>
+                            {{ end }}
+                            </span></span>
+                        {{ end }}
+                    {{ end }}
+                {{ end }}
+            </div>
+            {{ $summaryLen := .Site.Params.summaryLength | default 160 }}
+            {{- $text := .Description | default (partialCached "plain-summary.html" . .Path .RelPermalink .Language.Lang) | replaceRE `\s+` " " | strings.TrimSpace -}}
+            {{ with $text }}<p>{{ . | truncate $summaryLen | htmlUnescape }}</p>{{ end }}
+            <a href="{{ .RelPermalink }}" class="read-more">{{ T "read_more" }}<span class="visually-hidden">: {{ .Title }}</span></a>
+        </div>
+        {{ if $thumbImg }}
+        <div class="post-summary-thumb">
+            <a href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ $thumbImg }}"{{ if and $thumbWidth $thumbHeight }} width="{{ $thumbWidth }}" height="{{ $thumbHeight }}"{{ end }} alt="" loading="lazy" decoding="async">
+            </a>
+        </div>
+        {{ end }}
+    </div>
+</article>

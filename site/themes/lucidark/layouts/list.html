@@ -1,0 +1,21 @@
+{{ define "main" }}
+<header class="list-header">
+    <h1>{{ .Title }}</h1>
+    {{ if .Content }}
+    <div class="list-content">{{ .Content }}</div>
+    {{ end }}
+</header>
+{{ $pag := partial "paginator.html" . }}
+<div class="post-list">
+    {{ with $pag }}
+        {{ range .Pages }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ else }}
+        {{ range .Pages }}
+            {{ partialCached "post-summary.html" . .Path .RelPermalink .Language.Lang }}
+        {{ end }}
+    {{ end }}
+</div>
+{{ partial "pagination.html" $pag }}
+{{ end }}

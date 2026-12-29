@@ -1,0 +1,16 @@
+{{- /* Internal links to content pages are resolved with GetPage, so they keep the language prefix.
+       Only http, https, mailto and tel schemes are allowed (blocks javascript: and friends).
+       External http(s) links open in a new tab with rel="noopener" and reference #new-tab-note via aria-describedby. */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $href := .Destination -}}
+{{- $siteHost := (urls.Parse site.BaseURL).Host -}}
+{{- $external := and $u.Host (in (slice "http" "https") $u.Scheme) (ne (lower $u.Host) (lower $siteHost)) -}}
+{{- if and (not $u.Scheme) (not $u.Host) $u.Path -}}
+  {{- with .Page.GetPage $u.Path -}}
+    {{- $href = .RelPermalink -}}
+    {{- with $u.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end -}}
+    {{- with $u.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $u.Scheme (not (in (slice "http" "https" "mailto" "tel") $u.Scheme)) }}{{ $href = "#" }}{{ end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener" aria-describedby="new-tab-note"{{ end }}>{{ .Text | safeHTML }}</a>

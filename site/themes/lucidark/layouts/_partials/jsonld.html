@@ -1,0 +1,279 @@
+{{- /* JSON-LD Structured Data:
+       - BlogPosting + BreadcrumbList on articles (with Person @id/sameAs, articleSection, and ImageObject dimensions)
+       - ProfilePage + BreadcrumbList on author term pages (E-E-A-T entity linking)
+       - WebSite (with Organization publisher & sameAs) on the home page
+       Expects context dict from head.html. */ -}}
+{{- $page := .page -}}
+{{- $isArticle := .isArticle -}}
+{{- $pageNumber := .pageNumber | default 1 -}}
+{{- $metaDescription := .metaDescription -}}
+{{- $ogImage := .ogImage -}}
+{{- $ogWidth := .ogWidth | default 0 -}}
+{{- $ogHeight := .ogHeight | default 0 -}}
+{{- $hasPageImage := .hasPageImage -}}
+
+{{- if and (ne $page.Kind "404") (not $page.Site.Params.noindex) (not $page.Params.noindex) -}}
+    {{- /* Build shared Organization publisher dict (with asset-resolved logo and socialIcons sameAs) */ -}}
+    {{- $publisherDict := dict "@type" "Organization" "name" $page.Site.Title "url" $page.Site.Home.Permalink -}}
+    {{- with $page.Site.Params.logo -}}
+        {{- $logoDict := dict "@type" "ImageObject" -}}
+        {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
+            {{- $logoDict = merge $logoDict (dict "url" .) -}}
+        {{- else -}}
+            {{- $trimmedLogo := strings.TrimPrefix "/" . -}}
+            {{- with resources.Get $trimmedLogo -}}
+                {{- $pubLogo := . -}}
+                {{- $lw := 0 -}}
+                {{- $lh := 0 -}}
+                {{- if reflect.IsImageResourceWithMeta $pubLogo -}}
+                    {{- with try $pubLogo.Width }}{{ with .Value }}{{ $lw = . }}{{ end }}{{ end -}}
+                    {{- with try $pubLogo.Height }}{{ with .Value }}{{ $lh = . }}{{ end }}{{ end -}}
+                {{- end -}}
+                {{- if and (reflect.IsImageResourceProcessable $pubLogo) (ne $pubLogo.MediaType.SubType "gif") (gt $lw 512) -}}
+                    {{- with try ($pubLogo.Resize "512x Lanczos") -}}
+                        {{- with .Value -}}
+                            {{- $pubLogo = . -}}
+                            {{- $lw = .Width -}}
+                            {{- $lh = .Height -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $logoDict = merge $logoDict (dict "url" $pubLogo.Permalink) -}}
+                {{- if and $lw $lh -}}
+                    {{- $logoDict = merge $logoDict (dict "width" $lw "height" $lh) -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $logoDict = merge $logoDict (dict "url" ($trimmedLogo | absURL)) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $publisherDict = merge $publisherDict (dict "logo" $logoDict) -}}
+    {{- end -}}
+    {{- $pubSameAs := slice -}}
+    {{- range $page.Site.Params.socialIcons -}}
+        {{- with .url -}}
+            {{- $u := strings.TrimSpace (string .) -}}
+            {{- if or (hasPrefix $u "http://") (hasPrefix $u "https://") -}}
+                {{- $pubSameAs = $pubSameAs | append $u -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if gt (len $pubSameAs) 0 -}}
+        {{- $publisherDict = merge $publisherDict (dict "sameAs" ($pubSameAs | uniq)) -}}
+    {{- end -}}
+
+    <!-- JSON-LD Structured Data -->
+    {{- if $isArticle -}}
+    {{- $authorName := "" -}}
+    {{- $authorURL := "" -}}
+    {{- with $page.Site.Params.author -}}
+        {{- if reflect.IsMap . -}}
+            {{- $authorName = .name | default "" -}}
+            {{- $authorURL = .url | default "" -}}
+        {{- else -}}
+            {{- $authorName = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $authors := $page.GetTerms "authors" -}}
+    {{- $authorVal := dict -}}
+    {{- if $authors -}}
+        {{- $authorList := slice -}}
+        {{- range $authors -}}
+            {{- $pDict := dict
+                "@type" "Person"
+                "@id" (printf "%s#person" .Permalink)
+                "name" .Title
+                "url" .Permalink
+            -}}
+            {{- with (.Params.bio | default .Description) -}}
+                {{- $pDict = merge $pDict (dict "description" .) -}}
+            {{- end -}}
+            {{- $aSameAs := slice -}}
+            {{- with .Params.social -}}
+                {{- if reflect.IsMap . -}}
+                    {{- range $k, $v := . -}}
+                        {{- $s := strings.TrimSpace (string $v) -}}
+                        {{- if or (hasPrefix $s "http://") (hasPrefix $s "https://") -}}
+                            {{- $aSameAs = $aSameAs | append $s -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if gt (len $aSameAs) 0 -}}
+                {{- $pDict = merge $pDict (dict "sameAs" ($aSameAs | uniq)) -}}
+            {{- end -}}
+            {{- $authorList = $authorList | append $pDict -}}
+        {{- end -}}
+        {{- if eq (len $authorList) 1 -}}
+            {{- $authorVal = index $authorList 0 -}}
+        {{- else -}}
+            {{- $authorVal = $authorList -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $authorVal = dict "@type" "Person" "name" ($authorName | default $page.Site.Title) -}}
+        {{- if $authorURL -}}
+            {{- $authorVal = merge $authorVal (dict "url" $authorURL) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $schema := dict
+        "@context" "https://schema.org"
+        "@type" "BlogPosting"
+        "headline" $page.Title
+        "description" $metaDescription
+        "inLanguage" ($page.Language.Locale | default $page.Language.Lang)
+        "isAccessibleForFree" true
+        "url" $page.Permalink
+        "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page.Permalink)
+        "author" $authorVal
+        "publisher" $publisherDict
+    -}}
+    {{- if not $page.PublishDate.IsZero -}}
+        {{- $schema = merge $schema (dict "datePublished" ($page.PublishDate.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+    {{- if not $page.Lastmod.IsZero -}}
+        {{- $schema = merge $schema (dict "dateModified" ($page.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+    {{- if gt $page.WordCount 0 -}}
+        {{- $schema = merge $schema (dict "wordCount" $page.WordCount) -}}
+    {{- end -}}
+    {{- $categories := $page.GetTerms "categories" -}}
+    {{- if $categories -}}
+        {{- $secList := slice -}}
+        {{- range $categories -}}
+            {{- if .File -}}
+                {{- $secList = $secList | append .Title -}}
+            {{- else -}}
+                {{- $secList = $secList | append .Data.Term -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if eq (len $secList) 1 -}}
+            {{- $schema = merge $schema (dict "articleSection" (index $secList 0)) -}}
+        {{- else if gt (len $secList) 1 -}}
+            {{- $schema = merge $schema (dict "articleSection" $secList) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $tags := $page.GetTerms "tags" -}}
+    {{- if $tags -}}
+        {{- $kw := slice -}}
+        {{- range $tags -}}
+            {{- if .File -}}
+                {{- $kw = $kw | append .Title -}}
+            {{- else -}}
+                {{- $kw = $kw | append .Data.Term -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $schema = merge $schema (dict "keywords" $kw) -}}
+    {{- end -}}
+    {{- if ne $ogImage "" -}}
+        {{- if and (gt $ogWidth 0) (gt $ogHeight 0) -}}
+            {{- $schema = merge $schema (dict "image" (dict "@type" "ImageObject" "url" $ogImage "width" $ogWidth "height" $ogHeight)) -}}
+        {{- else -}}
+            {{- $schema = merge $schema (dict "image" $ogImage) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" $page.Site.Title "item" $page.Site.Home.Permalink) -}}
+    {{- $pos := 2 -}}
+    {{- if and (ne $page.Site.Params.ShowCategories false) (gt (len $categories) 0) -}}
+        {{- $cat := index $categories 0 -}}
+        {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" $cat.LinkTitle "item" $cat.Permalink) -}}
+        {{- $pos = 3 -}}
+    {{- else if and $page.CurrentSection (not $page.CurrentSection.IsHome) $page.CurrentSection.File -}}
+        {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" $page.CurrentSection.LinkTitle "item" $page.CurrentSection.Permalink) -}}
+        {{- $pos = 3 -}}
+    {{- end -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" $page.Title "item" $page.Permalink) -}}
+    {{- $breadcrumbSchema := dict
+        "@context" "https://schema.org"
+        "@type" "BreadcrumbList"
+        "itemListElement" $crumbs
+    }}
+    <script type="application/ld+json">
+    {{ $schema | jsonify | safeJS }}
+    </script>
+    <script type="application/ld+json">
+    {{ $breadcrumbSchema | jsonify | safeJS }}
+    </script>
+
+    {{- else if and (eq $page.Kind "term") (eq $page.Data.Plural "authors") (eq $pageNumber 1) -}}
+    {{- $person := dict
+        "@type" "Person"
+        "@id" (printf "%s#person" $page.Permalink)
+        "name" $page.Title
+        "url" $page.Permalink
+    -}}
+    {{- with ($page.Params.bio | default $page.Description) -}}
+        {{- $person = merge $person (dict "description" .) -}}
+    {{- end -}}
+    {{- if and $hasPageImage (ne $ogImage "") -}}
+        {{- $person = merge $person (dict "image" $ogImage) -}}
+    {{- end -}}
+    {{- $aSameAs := slice -}}
+    {{- with $page.Params.social -}}
+        {{- if reflect.IsMap . -}}
+            {{- range $k, $v := . -}}
+                {{- $s := strings.TrimSpace (string $v) -}}
+                {{- if or (hasPrefix $s "http://") (hasPrefix $s "https://") -}}
+                    {{- $aSameAs = $aSameAs | append $s -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if gt (len $aSameAs) 0 -}}
+        {{- $person = merge $person (dict "sameAs" ($aSameAs | uniq)) -}}
+    {{- end -}}
+    {{- $postCount := len (where $page.RegularPages "Params.noindex" "ne" true) -}}
+    {{- if gt $postCount 0 -}}
+        {{- $person = merge $person (dict "interactionStatistic" (dict
+            "@type" "InteractionCounter"
+            "interactionType" "https://schema.org/WriteAction"
+            "userInteractionCount" $postCount
+        )) -}}
+    {{- end -}}
+    {{- $profileSchema := dict
+        "@context" "https://schema.org"
+        "@type" "ProfilePage"
+        "url" $page.Permalink
+        "name" $page.Title
+        "inLanguage" ($page.Language.Locale | default $page.Language.Lang)
+        "mainEntity" $person
+    -}}
+    {{- with $metaDescription -}}
+        {{- $profileSchema = merge $profileSchema (dict "description" .) -}}
+    {{- end -}}
+    {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" $page.Site.Title "item" $page.Site.Home.Permalink) -}}
+    {{- $pos := 2 -}}
+    {{- if $page.Parent -}}
+        {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" (partial "page-title.html" $page.Parent) "item" $page.Parent.Permalink) -}}
+        {{- $pos = 3 -}}
+    {{- end -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" $page.Title "item" $page.Permalink) -}}
+    {{- $breadcrumbSchema := dict
+        "@context" "https://schema.org"
+        "@type" "BreadcrumbList"
+        "itemListElement" $crumbs
+    }}
+    <script type="application/ld+json">
+    {{ $profileSchema | jsonify | safeJS }}
+    </script>
+    <script type="application/ld+json">
+    {{ $breadcrumbSchema | jsonify | safeJS }}
+    </script>
+
+    {{- else if and $page.IsHome (eq $pageNumber 1) -}}
+    {{- $siteSchema := dict
+        "@context" "https://schema.org"
+        "@type" "WebSite"
+        "name" $page.Site.Title
+        "url" $page.Permalink
+        "inLanguage" ($page.Language.Locale | default $page.Language.Lang)
+        "publisher" $publisherDict
+    -}}
+    {{- with $metaDescription -}}
+        {{- $siteSchema = merge $siteSchema (dict "description" .) -}}
+    {{- end }}
+    <script type="application/ld+json">
+    {{ $siteSchema | jsonify | safeJS }}
+    </script>
+    {{- end }}
+{{- end -}}

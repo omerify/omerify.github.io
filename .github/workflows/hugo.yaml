@@ -1,0 +1,76 @@
+name: Deploy Hugo site to Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: "0.173.2"
+      HUGO_ENVIRONMENT: production
+      TZ: Europe/Istanbul
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install Hugo
+        run: |
+          wget -O "${{ runner.temp }}/hugo.tar.gz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          tar -xf "${{ runner.temp }}/hugo.tar.gz" -C "${{ runner.temp }}"
+          sudo mv "${{ runner.temp }}/hugo" /usr/local/bin/hugo
+          hugo version
+
+      - name: Cache Hugo resources
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/hugo_cache
+          key: hugo-${{ runner.os }}-${{ hashFiles('site/hugo.yaml', 'site/content/**', 'site/themes/**') }}
+          restore-keys: |
+            hugo-${{ runner.os }}-
+
+      - name: Build with Hugo
+        run: |
+          hugo \
+            --source "${{ github.workspace }}/site" \
+            --destination "${{ github.workspace }}/public" \
+            --gc \
+            --minify \
+            --cacheDir "${{ runner.temp }}/hugo_cache" \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,12 @@
+{{- if ne site.Params.ShowCopyLink false -}}
+<section class="share-copy-section" aria-labelledby="share-title">
+    <h2 class="footer-heading" id="share-title">{{ T "share" }}</h2>
+    <div class="share-copy">
+        <input type="text" class="share-copy-input" value="{{ .Permalink }}" readonly aria-label="{{ T "copy_link" }}">
+        <button type="button" class="share-copy-btn" data-copy-url="{{ .Permalink }}" data-copy-text="{{ T "copy_link" }}" data-copied-text="{{ T "link_copied" }}">
+            {{ partialCached "icon.html" "copy" "copy" }}{{ partialCached "icon.html" "check" "check" }}<span class="share-copy-label">{{ T "copy_link" }}</span>
+        </button>
+        <span class="visually-hidden share-copy-status" role="status" aria-live="polite"></span>
+    </div>
+</section>
+{{- end -}}

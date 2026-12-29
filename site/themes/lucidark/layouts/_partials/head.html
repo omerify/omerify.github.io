@@ -1,0 +1,198 @@
+{{- $mainSections := .Site.Params.mainSections | default (slice "posts") -}}
+{{- $isArticle := and .IsPage (in $mainSections .Type) -}}
+{{- $pageUrl := .Permalink -}}
+{{- $pageNumber := 1 -}}
+{{- with partial "paginator.html" . -}}
+    {{- $pageUrl = .URL | absURL -}}
+    {{- $pageNumber = .PageNumber -}}
+{{- end -}}
+{{- $baseTitle := partial "page-title.html" . -}}
+{{- $socialTitle := "" -}}
+{{- $docTitle := "" -}}
+{{- if .IsHome -}}
+    {{- $socialTitle = cond (gt $pageNumber 1) (printf "%s — %s" .Site.Title (T "page_number" $pageNumber)) .Site.Title -}}
+    {{- $docTitle = $socialTitle -}}
+{{- else -}}
+    {{- $socialTitle = cond (gt $pageNumber 1) (printf "%s — %s" $baseTitle (T "page_number" $pageNumber)) $baseTitle -}}
+    {{- $docTitle = printf "%s | %s" $socialTitle .Site.Title -}}
+{{- end -}}
+{{- $metaDescription := "" -}}
+{{- if .IsHome -}}
+    {{- $metaDescription = .Site.Params.description | default "" -}}
+{{- else if eq .Kind "404" -}}
+    {{- $metaDescription = T "404_text" -}}
+{{- else -}}
+    {{- $metaDescription = .Description | default ((partialCached "plain-summary.html" . .Path .RelPermalink .Language.Lang) | truncate 160 | htmlUnescape) -}}
+    {{- if and (not $metaDescription) (eq .Kind "term") -}}
+        {{- $metaDescription = .Params.bio | default (printf "%s — %s" $baseTitle (T "posts_count" (len .Pages))) -}}
+    {{- else if and (not $metaDescription) (eq .Kind "taxonomy") -}}
+        {{- $metaDescription = printf "%s — %s" $baseTitle (.Site.Params.description | default .Site.Title) -}}
+    {{- end -}}
+    {{- if not $metaDescription -}}
+        {{- $metaDescription = .Site.Params.description | default "" -}}
+    {{- end -}}
+{{- end -}}
+{{- $metaDescription = $metaDescription | replaceRE "\\s+" " " | strings.TrimSpace -}}
+
+{{- /* Resolve social sharing image (page image first, then site default images[0] or logo). */ -}}
+{{- $resolved := partialCached "resolve-image.html" . .Path .RelPermalink .Language.Lang -}}
+{{- $ogRes := $resolved.res -}}
+{{- $ogImage := $resolved.absURL -}}
+{{- $ogWidth := 0 -}}
+{{- $ogHeight := 0 -}}
+{{- $hasPageImage := or (ne $ogRes "") (ne $ogImage "") -}}
+{{- if not $hasPageImage -}}
+    {{- $rawSiteImg := "" -}}
+    {{- with .Site.Params.images -}}
+        {{- if reflect.IsSlice . -}}
+            {{- if gt (len .) 0 }}{{ $rawSiteImg = index . 0 }}{{ end -}}
+        {{- else -}}
+            {{- $rawSiteImg = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $rawSiteImg }}{{ $rawSiteImg = .Site.Params.logo | default "" }}{{ end -}}
+    {{- if $rawSiteImg -}}
+        {{- if or (hasPrefix $rawSiteImg "http://") (hasPrefix $rawSiteImg "https://") -}}
+            {{- $ogImage = $rawSiteImg -}}
+        {{- else -}}
+            {{- $trimmedSiteImg := strings.TrimPrefix "/" $rawSiteImg -}}
+            {{- with resources.Get $trimmedSiteImg -}}
+                {{- $ogRes = . -}}
+            {{- else -}}
+                {{- $ogImage = $trimmedSiteImg | absURL -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if $ogRes -}}
+    {{- if and (reflect.IsImageResourceProcessable $ogRes) (ne $ogRes.MediaType.SubType "gif") -}}
+        {{- $w := 0 -}}
+        {{- $h := 0 -}}
+        {{- with try $ogRes.Width }}{{ with .Value }}{{ $w = . }}{{ end }}{{ end -}}
+        {{- with try $ogRes.Height }}{{ with .Value }}{{ $h = . }}{{ end }}{{ end -}}
+        {{- if and (ge $w 1200) (ge $h 630) -}}
+            {{- with try ($ogRes.Fill "1200x630 Smart jpg q85") -}}
+                {{- with .Err -}}
+                    {{- warnf "head: could not process og:image %q (%s)" $ogRes.Name . -}}
+                    {{- $ogImage = $ogRes.Permalink -}}
+                    {{- $ogWidth = $w -}}
+                    {{- $ogHeight = $h -}}
+                {{- else with .Value -}}
+                    {{- $ogImage = .Permalink -}}
+                    {{- $ogWidth = .Width -}}
+                    {{- $ogHeight = .Height -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else if or (gt $w 1200) (gt $h 1200) -}}
+            {{- with try ($ogRes.Fit "1200x1200 jpg q85") -}}
+                {{- with .Err -}}
+                    {{- warnf "head: could not process og:image %q (%s)" $ogRes.Name . -}}
+                    {{- $ogImage = $ogRes.Permalink -}}
+                    {{- $ogWidth = $w -}}
+                    {{- $ogHeight = $h -}}
+                {{- else with .Value -}}
+                    {{- $ogImage = .Permalink -}}
+                    {{- $ogWidth = .Width -}}
+                    {{- $ogHeight = .Height -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $ogImage = $ogRes.Permalink -}}
+            {{- $ogWidth = $w -}}
+            {{- $ogHeight = $h -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $ogImage = $ogRes.Permalink -}}
+        {{- if reflect.IsImageResourceWithMeta $ogRes -}}
+            {{- with try $ogRes.Width }}{{ with .Value }}{{ $ogWidth = . }}{{ end }}{{ end -}}
+            {{- with try $ogRes.Height }}{{ with .Value }}{{ $ogHeight = . }}{{ end }}{{ end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $seoCtx := dict
+    "page" .
+    "isArticle" $isArticle
+    "pageUrl" $pageUrl
+    "pageNumber" $pageNumber
+    "socialTitle" $socialTitle
+    "metaDescription" $metaDescription
+    "ogImage" $ogImage
+    "ogWidth" $ogWidth
+    "ogHeight" $ogHeight
+    "hasPageImage" $hasPageImage
+-}}
+{{- /* Read --chrome-bg light/dark colors directly from style.css so style.css stays the single source of truth. */ -}}
+{{- $rawStyle := resources.Get "css/style.css" -}}
+{{- $chromeLight := "#f3f5f8" -}}
+{{- $chromeDark := "#141c28" -}}
+{{- with findRESubmatch `--chrome-bg:\s*light-dark\(\s*([^,\s]+)\s*,\s*([^)\s]+)\s*\)` $rawStyle.Content 1 -}}
+    {{- $m := index . 0 -}}
+    {{- $chromeLight = index $m 1 -}}
+    {{- $chromeDark = index $m 2 -}}
+{{- end -}}
+{{- $style := $rawStyle | minify | fingerprint -}}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="{{ $chromeLight }}" data-light="{{ $chromeLight }}" data-dark="{{ $chromeDark }}" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="{{ $chromeDark }}" data-light="{{ $chromeLight }}" data-dark="{{ $chromeDark }}" media="(prefers-color-scheme: dark)">
+    <title>{{ $docTitle }}</title>
+    {{ with $metaDescription }}<meta name="description" content="{{ . }}">{{ end }}
+    {{ if .Site.Params.noindex }}<meta name="robots" content="noindex, nofollow">
+{{ else if or .Params.noindex (eq .Kind "404") }}<meta name="robots" content="noindex, follow">{{ end }}
+
+    <!-- Favicon -->
+    {{- with .Site.Params.favicon }}
+    {{- $ext := strings.TrimPrefix "." (path.Ext .) | lower }}
+    {{- $type := index (dict "ico" "image/x-icon" "png" "image/png" "svg" "image/svg+xml" "webp" "image/webp") $ext }}
+    {{- $favHref := . }}
+    {{- if not (or (hasPrefix . "http://") (hasPrefix . "https://") (hasPrefix . "//")) }}{{ $favHref = strings.TrimPrefix "/" . | relURL }}{{ end }}
+    <link rel="icon" href="{{ $favHref }}"{{ with $type }} type="{{ . }}"{{ end }}>
+    {{- end }}
+    {{- with .Site.Params.apple_touch_icon }}
+    {{- $appleHref := . }}
+    {{- if not (or (hasPrefix . "http://") (hasPrefix . "https://") (hasPrefix . "//")) }}{{ $appleHref = strings.TrimPrefix "/" . | relURL }}{{ end }}
+    <link rel="apple-touch-icon" href="{{ $appleHref }}">
+    {{- end }}
+{{ partial "seo.html" $seoCtx }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+
+    <!-- Theme script, runs before first paint to prevent a flash of the wrong theme -->
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const defaultConfig = {{ .Site.Params.defaultTheme | default "auto" }};
+            const defaultMode = (defaultConfig === "light" || defaultConfig === "dark") ? defaultConfig : "auto";
+            let savedMode = null;
+
+            try {
+                const value = localStorage.getItem("theme");
+                if (value === "dark" || value === "light" || value === "auto") {
+                    savedMode = value;
+                }
+            } catch (_) {
+                // Ignore: storage may be unavailable
+            }
+
+            const mode = savedMode || defaultMode;
+            const osDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            const theme = mode === "auto" ? (osDark ? "dark" : "light") : mode;
+
+            root.setAttribute("data-theme", theme);
+            root.setAttribute("data-theme-mode", mode);
+            root.setAttribute("data-default-theme", defaultMode);
+            root.setAttribute("data-js", "");
+
+            // Browser UI color follows the active theme, reading values emitted from style.css on the meta tags.
+            const attr = theme === "dark" ? "data-dark" : "data-light";
+            document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+                const color = meta.getAttribute(attr);
+                if (color) { meta.setAttribute("content", color); }
+            });
+        })();
+    </script>
+{{ partial "jsonld.html" $seoCtx }}
+    <!-- Extension point: override layouts/_partials/extend_head.html in your site -->
+    {{ partial "extend_head.html" . }}
+</head>

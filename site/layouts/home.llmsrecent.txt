@@ -1,0 +1,46 @@
+{{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+{{- $posts := where .Site.RegularPages "Type" "in" $mainSections -}}
+{{- $posts = where $posts "Params.noindex" "ne" true -}}
+{{- $recent := first 20 $posts -}}
+{{- $lang := .Language.Lang -}}
+{{- $lines := slice
+  (printf "# %s — Full Text Bundle (%s)" .Site.Title (.Language.Label | default $lang))
+  ""
+  (printf "> Full Markdown content of the %d most recent `%s` articles on %s (%s). For the complete archive of %d articles, fetch %s and read individual `markdown_url` endpoints." (len $recent) $lang .Site.Title site.BaseURL (len $posts) (printf "%s/api/posts.json" $lang | absURL))
+  ""
+-}}
+{{- range $recent -}}
+  {{- $pMeta := partial "ai-page-meta.html" . -}}
+  {{- $lines = $lines | append
+    "================================================================================"
+    (printf "## %s" .Title)
+    ""
+    (printf "- **URL:** %s" .Permalink)
+  -}}
+  {{- with $pMeta.markdownURL -}}
+    {{- $lines = $lines | append (printf "- **Markdown URL:** %s" .) -}}
+  {{- end -}}
+  {{- if not .PublishDate.IsZero -}}
+    {{- $lines = $lines | append (printf "- **Published:** %s" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if gt .WordCount 0 -}}
+    {{- $lines = $lines | append (printf "- **Length:** %d words (~%d tokens)" .WordCount $pMeta.estimatedTokens) -}}
+  {{- end -}}
+  {{- if gt (len $pMeta.categories) 0 -}}
+    {{- $lines = $lines | append (printf "- **Categories:** %s" (delimit $pMeta.categories ", ")) -}}
+  {{- end -}}
+  {{- if gt (len $pMeta.tags) 0 -}}
+    {{- $lines = $lines | append (printf "- **Tags:** %s" (delimit $pMeta.tags ", ")) -}}
+  {{- end -}}
+  {{- $lines = $lines | append "" (partial "ai-markdown-body.html" .) "" -}}
+{{- end -}}
+{{- $out := delimit $lines "\n" -}}
+{{- $out -}}
+{{- $langFull := resources.FromString (printf "%s/llms-full.txt" $lang) $out -}}
+{{- $noopLangFull := $langFull.RelPermalink -}}
+{{- if eq $lang hugo.Sites.Default.Language.Lang -}}
+  {{- $rootRecent := resources.FromString "llms-recent.txt" $out -}}
+  {{- $noop := $rootRecent.RelPermalink -}}
+  {{- $rootFull := resources.FromString "llms-full.txt" $out -}}
+  {{- $noopFull := $rootFull.RelPermalink -}}
+{{- end }}

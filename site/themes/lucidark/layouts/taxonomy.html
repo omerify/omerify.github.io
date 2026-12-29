@@ -1,0 +1,17 @@
+{{ define "main" }}
+<header class="list-header">
+    <h1>{{ partial "page-title.html" . }}</h1>
+    {{ with .Content }}<div class="list-content">{{ . }}</div>{{ end }}
+</header>
+
+{{- /* All terms on one page, alphabetical, with the number of posts. Tags are shown as written in front matter. */ -}}
+<ul class="term-list">
+    {{ range .Data.Terms.Alphabetical }}
+    {{ $name := .Page.LinkTitle }}
+    {{ if eq $.Data.Plural "tags" }}{{ if .Page.File }}{{ $name = .Page.Title }}{{ else }}{{ $name = .Page.Data.Term }}{{ end }}{{ end }}
+    <li>
+        <a href="{{ .Page.RelPermalink }}" class="tag-link"><span>{{ if eq $.Data.Plural "tags" }}<span class="term-hash" aria-hidden="true">#</span>{{ end }}{{ $name }}</span><span class="term-count"><span aria-hidden="true">{{ .Count }}</span><span class="visually-hidden">{{ T "posts_count" .Count }}</span></span></a>
+    </li>
+    {{ end }}
+</ul>
+{{ end }}

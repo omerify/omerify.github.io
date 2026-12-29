@@ -1,0 +1,12 @@
+{{- /* Page title. Taxonomy index pages (/tags/, /categories/, /authors/) without their own _index file
+       and 404 pages get a translated title from i18n instead of Hugo's English default.
+       Tag term pages (/tags/<tag>/) use the un-title-cased term with a leading '#', matching their <h1>. */ -}}
+{{- $t := .Title -}}
+{{- if and (eq .Kind "taxonomy") (not .File) -}}
+  {{- with T (printf "taxonomy_%s" .Data.Plural) }}{{ $t = . }}{{ end -}}
+{{- else if and (eq .Kind "term") (eq .Data.Plural "tags") -}}
+  {{- $t = printf "#%s" (cond (ne .File nil) .Title .Data.Term) -}}
+{{- else if eq .Kind "404" -}}
+  {{- with T "page_not_found" }}{{ $t = . }}{{ end -}}
+{{- end -}}
+{{- return $t -}}

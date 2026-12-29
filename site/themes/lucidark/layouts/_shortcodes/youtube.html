@@ -1,0 +1,34 @@
+{{- /* Privacy-friendly replacement for Hugo's built-in youtube shortcode (click to load).
+       Parameters: id (or first positional), title (optional, accessible name), start (optional, seconds).
+       The preview image is fetched once at build time and served from this site; if it can't be
+       fetched (offline build, removed video) a neutral placeholder is shown instead. */ -}}
+{{- $id := .Get "id" | default (.Get 0) | default "" | string -}}
+{{- if not $id }}{{ errorf "youtube shortcode: missing video id (%s)" .Position }}{{ end -}}
+{{- $title := .Get "title" | default (T "embed_video_title" (dict "Provider" "YouTube")) -}}
+{{- $start := .Get "start" | default "" -}}
+{{- $thumb := "" -}}
+{{- with try (resources.GetRemote (printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" $id)) -}}
+  {{- with .Err -}}
+    {{- warnf "youtube shortcode: preview image for %q unavailable (%s)" $id . -}}
+  {{- else with .Value -}}
+    {{- $img := .Content | resources.FromString (printf "embeds/youtube/%s.jpg" $id) -}}
+    {{- if reflect.IsImageResourceProcessable $img -}}
+      {{- with try ($img.Crop "480x270 webp q75 Center") -}}
+        {{- with .Err -}}
+          {{- warnf "youtube shortcode: preview image for %q could not be processed (%s)" $id . -}}
+        {{- else with .Value -}}
+          {{- $thumb = . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "youtube shortcode: preview image for %q is not a processable image" $id -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $src := printf "https://www.youtube-nocookie.com/embed/%s?autoplay=1" $id -}}
+{{- $href := printf "https://www.youtube.com/watch?v=%s" $id -}}
+{{- with $start }}
+  {{- $src = printf "%s&start=%v" $src . -}}
+  {{- $href = printf "%s&t=%v" $href . -}}
+{{- end -}}
+{{- partial "embed-consent.html" (dict "provider" "YouTube" "providerPrivacyName" "Google" "providerPrivacyURL" "https://policies.google.com/privacy" "src" $src "href" $href "title" $title "thumb" $thumb) -}}

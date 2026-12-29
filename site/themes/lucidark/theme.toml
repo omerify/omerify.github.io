@@ -1,0 +1,13 @@
+name = "lucidark"
+version = "2.5.3"
+license = "MIT"
+licenselink = "https://choosealicense.com/licenses/mit/"
+description = "Calm editorial, fast, accessible and SEO friendly multilingual Hugo theme with light and dark mode"
+homepage = "https://blog.omerify.com"
+tags = ["blog", "minimal", "dark-mode", "multilingual", "responsive", "seo", "webp"]
+features = ["blog", "i18n", "dark-mode", "hreflang", "accessible", "table-of-contents", "search", "responsive", "seo"]
+min_version = "0.172.0"
+
+[author]
+  name = "Ömer Serdar Ören"
+  homepage = "https://blog.omerify.com"

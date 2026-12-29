@@ -1,0 +1,211 @@
+[read_more]
+other = "Read more"
+
+[posts_count]
+one = "1 Post"
+other = "{{ .Count }} Posts"
+
+[tags]
+other = "Tags"
+
+[share]
+other = "Share"
+
+[previous_post]
+other = "Previous Post"
+
+[next_post]
+other = "Next Post"
+
+[page_not_found]
+other = "Page Not Found"
+
+[404_text]
+other = "The page you are looking for does not exist. It may have been renamed or removed."
+
+[return_homepage]
+other = "Return to Homepage"
+
+[reading_time]
+one = "1 min read"
+other = "{{ .Count }} min read"
+
+[table_of_contents]
+other = "Table of Contents"
+
+[theme_auto]
+other = "Theme: Auto"
+
+[theme_light]
+other = "Theme: Light"
+
+[theme_dark]
+other = "Theme: Dark"
+
+[theme_option_auto]
+other = "Auto"
+
+[theme_option_light]
+other = "Light"
+
+[theme_option_dark]
+other = "Dark"
+
+[related_posts]
+other = "Related Posts"
+
+[skip_to_content]
+other = "Skip to content"
+
+[language]
+other = "Language"
+
+[primary_navigation]
+other = "Main navigation"
+
+[post_navigation]
+other = "Post navigation"
+
+[all_rights_reserved]
+other = "All rights reserved."
+
+[audio_unsupported]
+other = "Your browser does not support audio playback."
+
+[video_unsupported]
+other = "Your browser does not support video playback."
+
+[submenu]
+other = "submenu"
+
+[website]
+other = "Website"
+
+[taxonomy_tags]
+other = "Tags"
+
+[taxonomy_categories]
+other = "Categories"
+
+[taxonomy_authors]
+other = "Authors"
+
+[copy_link]
+other = "Copy link"
+
+[link_copied]
+other = "Copied"
+
+[toggle_menu]
+other = "Toggle Menu"
+
+[back_to_top]
+other = "Back to top"
+
+[pagination]
+other = "Pagination"
+
+[page_first]
+other = "First page"
+
+[page_previous]
+other = "Previous page"
+
+[page_next]
+other = "Next page"
+
+[page_last]
+other = "Last page"
+
+[page_number]
+other = "Page {{ . }}"
+
+[embed_play]
+other = "Play video: {{ .Title }}"
+
+[embed_video_title]
+other = "{{ .Provider }} video"
+
+[embed_notice]
+other = "This video is provided by {{ .Provider }}. When you click the play button, your IP address and browser information may be transmitted to {{ .Provider }} (including abroad) and cookies may be used."
+
+[embed_privacy_both]
+other = "For details on data transfer, you can review {{ .SiteLink }} and the {{ .ProviderLink }}."
+
+[embed_privacy_site_only]
+other = "For details on data transfer, you can review {{ .SiteLink }}."
+
+[embed_privacy_provider_only]
+other = "For details on data transfer, you can review the {{ .ProviderLink }}."
+
+[embed_privacy_link]
+other = "our privacy policy"
+
+[embed_provider_privacy_link]
+other = "{{ .Provider }} Privacy Policy"
+
+[updated]
+other = "Updated"
+
+[copy_code]
+other = "Copy"
+
+[code_copied]
+other = "Copied"
+
+[heading_link]
+other = "Link to section: {{ .Title }}"
+
+[opens_in_new_tab]
+other = "opens in a new tab"
+
+[data_table]
+other = "Data table"
+
+[search]
+other = "Search"
+
+[search_shortcut]
+other = "Search (Ctrl+K)"
+
+[search_placeholder]
+other = "Search posts and pages…"
+
+[search_clear]
+other = "Clear search"
+
+[search_close]
+other = "Close search"
+
+[search_empty]
+other = "Type a word or phrase to search."
+
+[search_loading]
+other = "Loading search index…"
+
+[search_no_results]
+other = "No results found."
+
+[search_error]
+other = "Could not load the search index. Please try again."
+
+[search_results_label]
+other = "Search results"
+
+[search_results_one]
+other = "1 result"
+
+[search_results_other]
+other = "{count} results"
+
+[search_load_more]
+other = "Show more results"
+
+[search_hint_navigate]
+other = "navigate"
+
+[search_hint_open]
+other = "open"
+
+[search_hint_close]
+other = "close"

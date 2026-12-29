@@ -25,9 +25,10 @@ jobs:
       HUGO_VERSION: "0.173.2"
       HUGO_ENVIRONMENT: production
       TZ: Europe/Istanbul
+      GIT_DEFAULT_HASH: sha256
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Pages
         id: pages
@@ -42,7 +43,7 @@ jobs:
           hugo version
 
       - name: Cache Hugo resources
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/hugo_cache
           key: hugo-${{ runner.os }}-${{ hashFiles('site/hugo.yaml', 'site/content/**', 'site/themes/**') }}

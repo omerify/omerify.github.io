@@ -51,6 +51,8 @@ jobs:
             hugo-${{ runner.os }}-
 
       - name: Build with Hugo
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           hugo \
             --source "${{ github.workspace }}/site" \
@@ -58,7 +60,7 @@ jobs:
             --gc \
             --minify \
             --cacheDir "${{ runner.temp }}/hugo_cache" \
-            --baseURL "${{ steps.pages.outputs.base_url }}/"
+            --baseURL "${PAGES_BASE_URL/#http:\/\//https:\/\/}/"
           cp "${{ github.workspace }}/public/tr/404.html" "${{ github.workspace }}/public/404.html"
 
       - name: Upload artifact

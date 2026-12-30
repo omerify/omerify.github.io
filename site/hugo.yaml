@@ -182,7 +182,7 @@ params:
   # Basic behavior
   # mainSections: ["posts"]    # Sections listed on the home page and in the RSS feed
   defaultTheme: "auto"       # "auto" (follows the visitor's OS setting), "light" or "dark"
-  noindex: true              # Asks search engines not to index the whole site (adds a robots noindex meta tag);
+  noindex: false              # Asks search engines not to index the whole site (adds a robots noindex meta tag);
   #                            # a single page can do the same with 'noindex: true' in its front matter
 
   # Footer links. The RSS link is added automatically, no entry needed.

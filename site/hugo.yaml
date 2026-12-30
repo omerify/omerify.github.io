@@ -234,10 +234,10 @@ languages:
           name: Etiketler
           pageRef: /tags
           weight: 30
-#        - identifier: omerify.com
-#          name: omerify.com
-#          url: https://www.omerify.com
-#          weight: 30
+        - identifier: omerify.com
+          name: omerify.com
+          url: https://www.omerify.com
+          weight: 40
   en:
     label: 'English'
     locale: 'en-US'
@@ -279,7 +279,7 @@ languages:
           name: Tags
           pageRef: /tags
           weight: 30
-#        - identifier: omerify.com
-#          name: omerify.com
-#          url: https://www.omerify.com
-#          weight: 30
+        - identifier: omerify.com
+          name: omerify.com
+          url: https://www.omerify.com
+          weight: 40

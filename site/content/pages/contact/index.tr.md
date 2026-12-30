@@ -16,7 +16,7 @@ slug: "iletisim"
 - **Facebook:** [https://facebook.com/omerify](https://facebook.com/omerify)
 - **YouTube:** [https://youtube.com/omerify](https://youtube.com/omerify)
 - **TikTok:** [https://tiktok.com/@omerify](https://tiktok.com/@omerify)
-- **Spotify Podcast:** [https://spotify.com/omerify](https://spotify.com/omerify)
+- **Spotify:** [https://open.spotify.com/user/omerify](https://open.spotify.com/user/omerify)
 - **Twitter / X:** [https://twitter.com/omerify](https://twitter.com/omerify)
 - **Tumblr:** [https://omerify.tumblr.com/](https://omerify.tumblr.com/)
 - **Reddit:** [https://reddit.com/r/omerify](https://reddit.com/r/omerify)

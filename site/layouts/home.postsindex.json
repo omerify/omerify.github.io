@@ -126,7 +126,7 @@
     "default_language" hugo.Sites.Default.Language.Lang
     "llms_txt" ("llms.txt" | absURL)
     "llms_full_txt" ("llms-full.txt" | absURL)
-    "content_negotiation" "Send 'Accept: text/markdown' to any page URL or append 'index.md' to retrieve clean Markdown."
+    "markdown_access" "Append 'index.md' to any page URL to retrieve clean Markdown with YAML front matter."
     "ai_policy" (dict
       "search" true
       "ai_input" true

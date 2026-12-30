@@ -5,7 +5,7 @@
 #   Archive JSON:    {{ "api/posts.json" | absURL }}
 #   Turkish Catalog: {{ "tr/api/posts.json" | absURL }}
 #   English Catalog: {{ "en/api/posts.json" | absURL }}
-#   Markdown Access: Send "Accept: text/markdown" or append "index.md" to any page URL.
+#   Markdown Access: Append "index.md" to any page URL to retrieve clean Markdown with YAML front matter.
 #   AI Usage Policy: Unrestricted (search=yes, ai-input=yes, ai-train=yes)
 
 User-agent: OAI-SearchBot

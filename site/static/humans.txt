@@ -13,9 +13,9 @@
   Location: Istanbul, Turkey
 
 /* SITE */
-  Last update: 2026/12/29
+  Last update: 2026/12/30
   Language: Turkish, English
   Theme: lucidark
   Doctype: HTML5
   Generator: Hugo
-  Server: Nginx
+  Server: GitHub Pages

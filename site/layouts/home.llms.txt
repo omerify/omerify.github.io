@@ -10,16 +10,16 @@
 > {{ .Site.Params.description }}
 
 {{ if $isTR -}}
-omerify (https://blog.omerify.com), **Ömer Serdar ÖREN** tarafından hazırlanan; teknoloji, yapay zeka (AI), artırılmış ve sanal gerçeklik (AR/VR), yazılım, algoritmik düşünme, dijital minimalizm ve günlük gözlemler üzerine odaklanan kişisel bir blog ve düşünce arşividir.
+omerify ({{ strings.TrimSuffix "/" site.BaseURL }}), **Ömer Serdar ÖREN** tarafından hazırlanan; teknoloji, yapay zeka (AI), artırılmış ve sanal gerçeklik (AR/VR), yazılım, algoritmik düşünme, dijital minimalizm ve günlük gözlemler üzerine odaklanan kişisel bir blog ve düşünce arşividir.
 {{- else -}}
-omerify (https://blog.omerify.com) is the personal publication and digital journal of **Ömer Serdar ÖREN**, focusing on technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software, algorithmic thinking, digital minimalism, and personal reflections. Turkish (`tr`) is the primary original language; English (`en`) provides translated articles and pages.
+omerify ({{ strings.TrimSuffix "/" site.BaseURL }}) is the personal publication and digital journal of **Ömer Serdar ÖREN**, focusing on technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software, algorithmic thinking, digital minimalism, and personal reflections. Turkish (`tr`) is the primary original language; English (`en`) provides translated articles and pages.
 {{- end }}
 
 - **Author:** Ömer Serdar ÖREN
 - **Language:** {{ .Language.Label | default $lang }} (`{{ .Language.Locale | default $lang }}`)
 - **Total Published Articles ({{ $lang }}):** {{ len $posts }}
 - **Base URL:** {{ site.BaseURL }}
-- **Content Negotiation:** Send `Accept: text/markdown` to any HTML page URL, or append `index.md` to any page URL, to retrieve clean Markdown with YAML front matter.
+- **Markdown Access:** Append `index.md` to any page URL to retrieve clean Markdown with YAML front matter.
 
 ## Machine-Readable Endpoints
 
@@ -80,13 +80,13 @@ omerify (https://blog.omerify.com) is the personal publication and digital journ
     ""
     "> Ne yaptığını biliyorsan; Yapma! / If you know what you're doing; Don't!"
     ""
-    "omerify (https://blog.omerify.com) is the personal multilingual publication and thought repository of **Ömer Serdar ÖREN**, covering technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software development, algorithmic thinking, digital minimalism, and personal observations."
+    (printf "omerify (%s) is the personal multilingual publication and thought repository of **Ömer Serdar ÖREN**, covering technology, artificial intelligence (AI), augmented and virtual reality (AR/VR), software development, algorithmic thinking, digital minimalism, and personal observations." (strings.TrimSuffix "/" site.BaseURL))
     ""
     "- **Author:** Ömer Serdar ÖREN"
     "- **Primary Language:** Turkish (`tr-TR`, original articles)"
     "- **Secondary Language:** English (`en-US`, translated articles)"
     (printf "- **Base URL:** %s" site.BaseURL)
-    "- **Markdown Access:** Every page and article is available as clean Markdown with YAML front matter either by appending `index.md` to its URL or by sending `Accept: text/markdown` in the HTTP request header."
+    "- **Markdown Access:** Every page and article is available as clean Markdown with YAML front matter by appending `index.md` to its URL."
     ""
     "## Machine-Readable Endpoints"
     ""

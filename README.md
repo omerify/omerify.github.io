@@ -1,8 +1,8 @@
-# omerify (`omerify.github.io`)
+# omerify (`blog.omerify.com`)
 
 > *Ne yaptığını biliyorsan; Yapma!* / *If you know what you're doing; Don't!*
 
-**omerify** ([omerify.github.io](https://omerify.github.io/)) is the personal, minimalist, and multilingual technical publication and digital journal of **Ömer Serdar ÖREN**. Articles cover technology, software development, artificial intelligence, philosophy, digital minimalism, and everyday observations.
+**omerify** ([blog.omerify.com](https://blog.omerify.com/)) is the personal, minimalist, and multilingual technical publication and digital journal of **Ömer Serdar ÖREN**. Articles cover technology, software development, artificial intelligence, philosophy, digital minimalism, and everyday observations.
 
 Turkish (`tr`) is the primary original language; English (`en`) provides translated articles and pages.
 
@@ -83,7 +83,7 @@ Deployment is fully automated via [`.github/workflows/hugo.yaml`](.github/workfl
 1. Push commits to the `main` branch (or trigger the workflow manually from the **Actions** tab).
 2. GitHub Actions installs Hugo `v0.173.2`, restores the Hugo resource cache, builds `site/` with `--baseURL` set dynamically from `actions/configure-pages`, and deploys the artifact directly to GitHub Pages.
 
-> **Note:** GitHub Pages serves static files directly without custom server-side rewrites. Features that require a reverse proxy (such as `Accept: text/markdown` content negotiation, custom HTTP `Link` / `Content-Signal` headers, or separate `/tr/404.html` and `/en/404.html` status routing) are not active on GitHub Pages, though direct `.../index.md`, `llms.txt`, `feed.json`, and `api/posts.json` endpoints work normally.
+> **Note:** GitHub Pages serves static files directly without custom server-side rewrites. Features that require a reverse proxy (such as `Accept: text/markdown` content negotiation, custom HTTP `Link` / `Content-Signal` headers, or language-specific `/tr/404.html` and `/en/404.html` status routing—a root `/404.html` is published from the primary Turkish 404 page) are not active on GitHub Pages, though direct `.../index.md`, `llms.txt`, `llms-full.txt`, `feed.json`, and `api/posts.json` endpoints work normally.
 
 ---
 
@@ -104,6 +104,6 @@ This repository uses a **split license**. Please read [`LICENSE`](LICENSE) for t
 ## Author & Links
 
 * **Author:** Ömer Serdar ÖREN
-* **Site:** [omerify.github.io](https://omerify.github.io/) · [www.omerify.com](https://www.omerify.com)
+* **Site:** [blog.omerify.com](https://blog.omerify.com/) · [www.omerify.com](https://www.omerify.com)
 * **Contact:** [omerify@gmail.com](mailto:omerify@gmail.com)
 * **Social:** [X](https://x.com/omerify) · [Instagram](https://www.instagram.com/omerify) · [YouTube](https://www.youtube.com/@omerify) · [GitHub](https://github.com/omerify) · [LinkedIn](https://linkedin.com/in/omerify) · [Mastodon](https://mastodon.social/@omerify) · [Bluesky](https://bsky.app/profile/omerify.bsky.social)

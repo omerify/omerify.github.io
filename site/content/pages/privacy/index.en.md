@@ -3,13 +3,13 @@ draft: false
 layout: "page"
 type: "page"
 title: "Privacy Policy (KVKK Information Notice)"
-description: "Short privacy notice on how omerify (omerify.github.io) processes personal data under KVKK."
+description: "Short privacy notice on how omerify (blog.omerify.com) processes personal data under KVKK."
 slug: "privacy"
 ---
 
-**Last updated:** 29 December 2026
+**Last updated:** 30 December 2026
 
-This notice is prepared in accordance with Article 10 of the Turkish Personal Data Protection Law No. 6698 ("KVKK") to inform visitors of **omerify (`omerify.github.io`)**.
+This notice is prepared in accordance with Article 10 of the Turkish Personal Data Protection Law No. 6698 ("KVKK") to inform visitors of **omerify (`blog.omerify.com`)**.
 
 In short: The site has no accounts, comments, forms or ads, and sets no cookies of its own. A cookieless statistics tool (Umami) that does not identify you individually is used to see visit counts. The site is hosted statically on **GitHub Pages**; since I do not operate a web server of my own, I keep no visitor access or error logs. However, GitHub Pages, which serves the site, may process your connection data to deliver the service and for security.
 

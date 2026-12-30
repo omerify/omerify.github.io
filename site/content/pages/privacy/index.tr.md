@@ -3,13 +3,13 @@ draft: false
 layout: "page"
 type: "page"
 title: "Gizlilik Politikası (KVKK Aydınlatma Metni)"
-description: "omerify (omerify.github.io) kişisel verileri nasıl işlediğine dair kısa aydınlatma metni (KVKK)."
+description: "omerify (blog.omerify.com) kişisel verileri nasıl işlediğine dair kısa aydınlatma metni (KVKK)."
 slug: "gizlilik"
 ---
 
-**Son güncelleme:** 29 Aralık 2026
+**Son güncelleme:** 30 Aralık 2026
 
-Bu metin, 6698 sayılı KVKK md. 10 uyarınca **omerify (`omerify.github.io`)** ziyaretçilerini bilgilendirmek için hazırlanmıştır.
+Bu metin, 6698 sayılı KVKK md. 10 uyarınca **omerify (`blog.omerify.com`)** ziyaretçilerini bilgilendirmek için hazırlanmıştır.
 
 Kısaca: Sitede üyelik, yorum, form veya reklam yoktur; site kendi adına çerez kullanmaz. Ziyaret sayılarını görmek için çerezsiz ve sizi tek tek tanımlamayan bir istatistik aracı (Umami) kullanılır. Site **GitHub Pages** üzerinde statik olarak barındırılmaktadır; kendi yönettiğim bir web sunucusu bulunmadığından tarafımca ziyaretçi erişim veya hata kayıtları tutulmaz. Ancak siteyi sunan GitHub Pages, bağlantı bilgilerinizi hizmetin sunulması ve güvenlik amacıyla işleyebilir.
 

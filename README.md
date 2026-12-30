@@ -91,12 +91,14 @@ Deployment is fully automated via [`.github/workflows/hugo.yaml`](.github/workfl
 
 This repository uses a **split license**. Please read [`LICENSE`](LICENSE) for the full terms:
 
-* **Content & Media (`site/content/`, `site/assets/`, `site/static/`):** **All Rights Reserved** © 2008–2026 **Ömer Serdar ÖREN**. Articles, translations, photos, recordings, and branding may **not** be copied in full, republished, or reused without prior written permission. Brief quotations with attribution and a link to the original post are permitted.
+* **Original Content & Media (`site/content/`, `site/assets/`, `site/static/`):** **All Rights Reserved** © 2008–2026 **Ömer Serdar ÖREN**. Original articles, translations, personal photos, recordings, and branding may **not** be copied in full, republished, or reused without prior written permission. Brief quotations with attribution and a link to the original post are permitted.
+* **Third-Party Media & Quoted Works:** Third-party images, screenshots, archival/open-access visuals, and quoted excerpts included in posts for commentary, news, or informational purposes remain the property of their respective rights holders and original licenses (credited in captions or post text; no ownership is claimed). For attribution fixes or takedown requests, contact [omerify@gmail.com](mailto:omerify@gmail.com).
 * **Theme, Templates & Site Code (`site/themes/lucidark/`, `site/layouts/`, `site/archetypes/`, `site/hugo.yaml`, `.github/workflows/`):** Licensed under the **MIT License** (see also [`site/themes/lucidark/LICENSE`](site/themes/lucidark/LICENSE)).
 
 ### Türkçe Özet
 
-* **İçerik ve Medya (`site/content/`, `site/assets/`, `site/static/`):** **Tüm hakları saklıdır** © 2008–2026 **Ömer Serdar ÖREN**. Yazılar, çeviriler, fotoğraflar, ses kayıtları ve görseller izin alınmadan bütünüyle kopyalanamaz veya başka yerde yeniden yayınlanamaz; kaynak ve bağlantı göstererek kısa alıntı yapılabilir.
+* **Özgün İçerik ve Medya (`site/content/`, `site/assets/`, `site/static/`):** **Tüm hakları saklıdır** © 2008–2026 **Ömer Serdar ÖREN**. Yazara ait özgün yazılar, çeviriler, kişisel fotoğraflar, ses kayıtları ve marka görselleri izin alınmadan bütünüyle kopyalanamaz veya başka yerde yeniden yayınlanamaz; kaynak ve bağlantı göstererek kısa alıntı yapılabilir.
+* **Üçüncü Taraf Görseller ve Alıntılar:** Yazılarda yorum, haber, inceleme veya bilgilendirme amacıyla yer verilen alıntı görsellerin, ekran görüntülerinin ve arşiv/açık erişim materyallerinin hakları kendi yasal sahiplerine aittir (bunlar üzerinde telif iddiasında bulunulmaz ve bilinen kaynaklar yazı içinde/görsel altında belirtilir). Kaynak düzeltme veya kaldırma talepleri için [omerify@gmail.com](mailto:omerify@gmail.com) adresine ulaşabilirsiniz.
 * **Tema, Şablonlar ve Yapılandırma Kodları:** **MIT Lisansı** altındadır. Ayrıntılar için [`LICENSE`](LICENSE) dosyasına bakabilirsiniz.
 
 ---

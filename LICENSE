@@ -1,34 +1,36 @@
 # Copyright & License Notice — omerify
 
-This repository uses a **split license**: original blog content and media are strictly copyrighted (**All Rights Reserved**), while the theme, templates, and build configuration are open source (**MIT License**).
+This repository uses a **split license**: original blog content and media created by the author are strictly copyrighted (**All Rights Reserved**), third-party quoted visuals and archival materials remain the property of their respective rights holders, and the theme, templates, and build configuration are open source (**MIT License**).
 
 ---
 
-## 1. Content & Media — All Rights Reserved (Tüm Hakları Saklıdır)
+## 1. Original Content & Media — All Rights Reserved (Tüm Hakları Saklıdır)
 
-Applies to:
-- `site/content/` (all articles, essays, notes, translations, and static pages)
-- `site/assets/` and `site/static/` (all images, photographs, illustrations, audio recordings, logos, branding, and other media files)
+Applies to original works located under:
+- `site/content/` (original articles, essays, notes, translations, static pages, photographs, and audio recordings)
+- `site/assets/` and `site/static/` (original photographs, illustrations, logos, branding, and site assets)
 
 Copyright (c) 2008–2026 Ömer Serdar ÖREN. All rights reserved.
 
 ### Terms (English)
 
-- Unless explicitly attributed to a third-party source, all articles, translations, photographs, graphics, audio files, logos, and other content in the directories listed above are the exclusive intellectual property of **Ömer Serdar ÖREN**.
-- **No reproduction or commercial use:** You may not copy in full, republish, redistribute, modify, sell, sublicense, or use this content or media in any commercial or non-commercial project without prior written permission from the author.
-- **Permitted quotations:** Brief excerpts and quotations are permitted provided that clear attribution is given (**Ömer Serdar ÖREN — omerify**) along with a direct link to the original article URL.
+- **Original works:** All original articles, translations, personal photographs, graphics, audio recordings, logos, and branding created by the author in the directories listed above are the exclusive intellectual property of **Ömer Serdar ÖREN**.
+- **Third-party media, screenshots & quoted works:** Some articles include third-party photographs, press/archival images, open-access or public-domain materials, product/interface screenshots, or quoted excerpts used in good faith for commentary, news reporting, review, or informational purposes. **No copyright or ownership is claimed over any third-party material**; all rights, copyrights, and trademarks in such works remain with their respective owners and original licenses. Known creators and sources are credited within the article text or image caption (`credit`).
+- **No reproduction or commercial use of original works:** You may not copy in full, republish, redistribute, modify, sell, sublicense, or use the author's original content or media in any commercial or non-commercial project without prior written permission.
+- **Permitted quotations:** Brief excerpts and quotations from original articles are permitted provided that clear attribution is given (**Ömer Serdar ÖREN — omerify**) along with a direct link to the original article URL.
 - **Public repository visibility:** Making this repository publicly viewable on GitHub so it can be built and published via GitHub Pages does **not** grant an open-source license to the content or media. Only the standard rights required by GitHub's Terms of Service for viewing and interacting on GitHub apply.
 - **Search engines & AI assistants:** Indexing, referencing, and summarizing content with proper attribution is permitted in accordance with `robots.txt` and `llms.txt`. Republishing full articles or presenting them as your own work is prohibited.
-- **Permissions & takedown inquiries:** Please contact `omerify@gmail.com`.
+- **Attribution fixes, permissions & takedown inquiries:** Every effort is made to credit sources accurately. If an attribution is missing or inaccurate, or if you are a rights holder requesting correction or removal of a third-party image or excerpt, please contact `omerify@gmail.com` and it will be addressed promptly.
 
 ### Şartlar (Türkçe)
 
-- Aksi açıkça kaynak gösterilerek belirtilmedikçe; yukarıda listelenen dizinlerdeki tüm yazılar, çeviriler, fotoğraflar, görseller, ses kayıtları, logolar ve diğer içeriklerin tüm mali ve manevi hakları **Ömer Serdar ÖREN**'e aittir ve **tüm hakları saklıdır**.
-- **İzinsiz çoğaltma ve yayınlama yasağı:** Yazarın önceden yazılı izni olmaksızın hiçbir içerik veya medya bütünüyle kopyalanamaz, başka bir web sitesinde veya mecrada yeniden yayınlanamaz, dağıtılamaz, değiştirilemez veya ticari/ticari olmayan projelerde kullanılamaz.
+- **Özgün içerikler:** Yukarıda listelenen dizinlerde yer alan ve yazar tarafından üretilmiş tüm özgün yazıların, çevirilerin, kişisel fotoğrafların, görsellerin, ses kayıtlarının ve marka/logo çalışmalarının tüm mali ve manevi hakları **Ömer Serdar ÖREN**'e aittir ve **tüm hakları saklıdır**.
+- **Üçüncü taraf görseller, ekran görüntüleri ve alıntılar:** Bazı yazılarda yorum, haber, inceleme, eleştiri veya bilgilendirme amacıyla üçüncü taraflara ait alıntı görsellere, basın/arşiv fotoğraflarına, açık erişim veya kamu malı eserlere ve ekran görüntülerine iyi niyetle yer verilmiştir. **Üçüncü taraflara ait bu materyaller üzerinde herhangi bir mülkiyet veya telif hakkı iddiasında bulunulmaz**; söz konusu eserlerin ve markaların tüm hakları ilgili yasal sahiplerine ve kendi özgün lisanslarına aittir. Bilinen kaynak ve eser sahibi bilgileri yazı içinde veya görsel altında (`credit`) belirtilmeye özen gösterilir.
+- **Özgün içeriklerin izinsiz çoğaltılması yasağı:** Yazarın önceden yazılı izni olmaksızın özgün içerik ve medyalar bütünüyle kopyalanamaz, başka bir web sitesinde veya mecrada yeniden yayınlanamaz, dağıtılamaz, değiştirilemez veya ticari/ticari olmayan projelerde kullanılamaz.
 - **Alıntı izni:** Kaynak gösterilerek (**Ömer Serdar ÖREN — omerify**) ve ilgili yazının özgün adresine doğrudan bağlantı verilerek kısa alıntılar yapılabilir.
 - **Deponun herkese açık olması:** Bu deponun GitHub Pages üzerinden derlenip yayınlanabilmesi amacıyla GitHub'da herkese açık olması, içerik ve medyalar için herhangi bir açık kaynak lisansı verildiği anlamına **gelmez**.
 - **Arama motorları ve yapay zekâ asistanları:** `robots.txt` ve `llms.txt` kurallarına uygun olarak kaynak gösterilerek dizinleme, referans verme ve özetleme yapılabilir; ancak yazıların tam metninin üçüncü taraf sitelerde veya ürünlerde yeniden yayınlanması yasaktır.
-- **İzin ve telif bildirimleri:** İzin talepleri veya telif hakkı bildirimleri için `omerify@gmail.com` adresinden iletişime geçebilirsiniz.
+- **Kaynak düzeltme, izin ve kaldırma (takedown) bildirimleri:** Kaynak gösterimine ve telif haklarına azami özen gösterilmektedir. Gözden kaçan/hatalı bir kaynak bilgisi varsa veya hak sahibi olduğunuz bir görselin/alıntının düzeltilmesini ya da kaldırılmasını talep ediyorsanız lütfen `omerify@gmail.com` adresinden iletişime geçin; en kısa sürede gereği yapılacaktır.
 
 ---
 
